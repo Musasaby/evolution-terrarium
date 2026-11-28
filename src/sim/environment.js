@@ -10,7 +10,8 @@ export const isWater = (terrain, climate, x, z) => terrain.heightAt(x, z) < clim
 export function suitability(terrain, climate, sp, x, z, mean = true, soil) {
   const h = terrain.heightAt(x, z), wl = climate.water;
   if (sp.minAlt !== undefined && h - climate.baseWater < sp.minAlt) return 0;
-  if (sp.wet) { if (h < wl - 0.6 || h > wl + 2.5) return 0; }
+  if (sp.float) { const d = wl - h; if (d < sp.float[0] || d > sp.float[1]) return 0; }
+  else if (sp.wet) { if (h < wl - 0.6 || h > wl + 2.5) return 0; }
   else if (h < wl + 0.05) return 0;
   const T = mean ? meanTempAt(terrain, climate, x, z) * 0.6 + tempAt(terrain, climate, x, z) * 0.4 : tempAt(terrain, climate, x, z);
   const s = fit(T, sp.temp, 5) * fit(terrain.moistureAt(x, z, climate), sp.moist, 0.15);
