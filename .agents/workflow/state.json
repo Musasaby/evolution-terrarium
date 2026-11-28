@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-next",
-  "updated_at": "2026-11-29T05:11:06+09:00",
+  "updated_at": "2026-11-29T05:54:27+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -308,9 +308,9 @@
     {
       "id": "T44",
       "title": "入水から上陸までの時間と溺死の数を environment-check に出す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "266ddba972a34a5ba4d1bfcf626104eb6c45011b"
     },
     {
       "id": "T48",
