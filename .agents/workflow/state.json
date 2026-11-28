@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T21:09:43+09:00",
+  "updated_at": "2026-11-28T21:27:17+09:00",
   "group": "lake",
   "tasks": [
     {
@@ -273,9 +273,9 @@
     {
       "id": "T39",
       "title": "岸の坂の上限の後で、水中の費用を調整する",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "5123294b012df0648a035d2c9b769a1c1afc8d0b"
     },
     {
       "id": "T40",
