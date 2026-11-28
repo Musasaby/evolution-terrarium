@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T21:04:13+09:00",
+  "updated_at": "2026-11-28T21:09:43+09:00",
   "group": "lake",
   "tasks": [
     {
@@ -266,9 +266,9 @@
     {
       "id": "T38",
       "title": "湖の岸の坂に 35° の上限を設ける",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "0dbec755a3aa4c9d278abb3f553dcceddf4ad944"
     },
     {
       "id": "T39",
