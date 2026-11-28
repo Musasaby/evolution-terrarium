@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-next",
-  "updated_at": "2026-11-29T02:25:00+09:00",
+  "updated_at": "2026-11-29T02:31:46+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -105,9 +105,9 @@
     {
       "id": "T15",
       "title": "水面に浮かぶ草「浮草」を足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "80fe3470a7df1637313df78e5ac4157055a9d39c"
     },
     {
       "id": "T16",
