@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T01:46:26+09:00",
-  "group": "mountain",
+  "branch": "develop/environment-ui-next",
+  "updated_at": "2026-11-29T02:25:00+09:00",
+  "group": "lakeplants",
   "tasks": [
     {
       "id": "T1",
