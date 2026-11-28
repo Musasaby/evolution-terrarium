@@ -1060,3 +1060,106 @@
   - [ ] `node tools/landing-check.mjs 9000 1,2` が完走し、その出力全体を完了報告に書く
   - [ ] 完了報告に、次の順で最初に当てはまった 1 つを「主な理由」として書く: (1) 死亡の回のうち岸に着いたのに上陸しなかった割合が 50% 以上なら「岸で上がれない」、(2) 死亡の回の陸への向きの平均が 0.2 未満なら「陸の方へ進めていない」、(3) 死亡の回の水中の速さの中央値が上陸の回の半分未満なら「水中で進めない」、(4) どれでもなければ「陸から遠くへ離れてしまう」。あわせて、判断に使った値を書く
 - **依存**: なし
+
+## T49: 水上で陸の方へ曲がる生まれつきの走性を足す
+- **グループ**: lakeplants
+- **目的**: T48 の `landing-check` で、水中で死んだ回の陸への向きの平均が -0.11 で、陸の方へ進めていなかった(上陸の割合は合計 7.6%)。T41 で足した陸の方向の感覚 `s.ls`・`s.lc` は脳への入力だけなので、食べ物への走性 `taxis` と同じように、生まれつき陸の方へ曲がる仕組みを足す。水棲度 `c.aqua` が高い個体ほど弱くし、湖で暮らす個体は水に残れるようにする。あわせて、水上では歩みを速める。骨格は次のとおり
+  ```js
+  // src/sim/config.js(水の設定の並びに足す)
+  LAND_TAXIS: 1,   // 水上で陸の方へ曲がる強さ(taxis に掛ける倍率)
+  LAND_GO: 0.5,    // 水上で歩みを速める強さ
+
+  // src/sim/body.js の driveMotors。今の food と turn・go の行を置き換える
+  const food = s && s.pp > 0 && c.ate <= 0;
+  // 水上(s.ls・s.lc のどちらかが 0 でない)では、水棲度の低い個体ほど陸の方へ曲がる。
+  // 陸が後ろ(lc < 0)のときは、横の成分の符号の側へいっぱいに曲がる
+  const wetK = s && (s.ls || s.lc) ? 1 - (c.aqua ?? 0) : 0;
+  const landSide = wetK ? (s.lc < 0 ? (s.ls >= 0 ? 1 : -1) : s.ls) : 0;
+  const steer = (food ? (g.taxis ?? 0) * s.ps : 0) * (1 - wetK) + CFG.LAND_TAXIS * (g.taxis ?? 0) * landSide * wetK;
+  const turn = Math.tanh(c.out[O_TURN] + steer);
+  const go = Math.tanh(c.out[O_GO] + (g.seek ?? 0) * (c.ate > 0 ? -0.6 : 0.6) + roam + CFG.LAND_GO * wetK);
+  ```
+  - `roam` の行は今の位置(`go` の前)に残す。`driveMotors` の冒頭のコメント「生まれつきの走性」に、水上で陸の方へ曲がることを書き足す
+  - `src/sim/founder.js` の試走は `ls: 0, lc: 0` を渡しているので変えない(試走の結果は変わらない)
+  - 規則を変えるので `npm run check:sim` の状態ハッシュは `36719b61afe322ab` から変わる
+- **対象**: `src/sim/body.js`, `src/sim/config.js`
+- **要件**: R2
+- **参照ファイル**:
+  - `src/sim/body.js:117-140`(変更対象。`driveMotors` の走性)
+  - `src/sim/config.js:40-50`(変更対象。水の設定の並び)
+  - `src/sim/creatures.js:183-196`(`s.ls`・`s.lc` の作り方)
+- **受け入れ基準**:
+  - [ ] `npm run check:sim` が完走する。新しい状態ハッシュと 1 ステップ平均の所要時間を完了報告に書く
+  - [ ] `node tools/environment-check.mjs 9000 1,2` の出力全体を完了報告に書き、合計の上陸の割合を T48 の時点の 7.6% と並べて書く
+  - [ ] `node tools/landing-check.mjs 9000 1,2` の出力全体を完了報告に書き、合計の「死亡」の行の陸への向きを T48 の時点の -0.11 と並べて書く
+- **依存**: T48
+
+## T50: 水上の走性の強さ `LAND_TAXIS`・`LAND_GO` を比べて決める
+- **グループ**: lakeplants
+- **目的**: T49 で足した `CFG.LAND_TAXIS`・`CFG.LAND_GO` を、次の 3 組で比べて決める。組ごとに `src/sim/config.js` の値を書き換えて `node tools/environment-check.mjs 9000 1,2` と `node tools/diversity-check.mjs 9000 1,2` を実行する。比べ終わったら、採った組の値を `config.js` に残す
+  - (1) `LAND_TAXIS` 1・`LAND_GO` 0.5(T49 の値)
+  - (2) `LAND_TAXIS` 2・`LAND_GO` 0.5
+  - (3) `LAND_TAXIS` 2・`LAND_GO` 1
+  - 採り方: `diversity-check` の 1.00 年の行で両シードとも個体数 64 以上・実効種数 4.0 以上(T18 の基準 80・5 の 8 割)で、`environment-check` の合計の転落が 1 以下の組のうち、合計の上陸の割合が最も高い組を採る。当てはまる組が無ければ、合計の上陸の割合が最も高い組を採り、満たさなかった条件と値を完了報告に書く
+  - 湖で暮らす個体が残っているかを見るため、組ごとに `environment-check` の「水中に長くいた個体の水棲度 A(全体 B)」の A と B も表に入れる
+  - 採った組で `node tools/landing-check.mjs 9000 1,2` も実行する
+- **対象**: `src/sim/config.js`
+- **要件**: R2
+- **参照ファイル**:
+  - `src/sim/config.js:40-52`(変更対象。`LAND_TAXIS`・`LAND_GO`)
+  - `tools/environment-check.mjs:1-30`(出力の行の意味)
+- **受け入れ基準**:
+  - [ ] 3 組それぞれの、シードごとと合計の入水・上陸・上陸の割合・水中で死亡・転落、水中に長くいた個体の水棲度と全体の水棲度、`diversity-check` の 1.00 年の個体数・実効種数を、1 つの表にして完了報告に書く
+  - [ ] 採った組と、採り方のどれに当てはまったかを完了報告に書く。`src/sim/config.js` の値が採った組になっている
+  - [ ] 採った組の `environment-check` の「上陸までの時間」の合計の行(50 / 70 / 90 %)と、`landing-check` の出力全体を完了報告に書く
+  - [ ] 採った組で `npm run check:sim` の状態ハッシュを完了報告に書く
+- **依存**: T49
+
+## T51: 水中に長くいると溺れる規則を足す
+- **グループ**: lakeplants
+- **目的**: 陸に戻れないまま水中で飢えて死ぬ(T48 では水中で死んだ 101 回がすべて飢餓)のではなく、息が続かずに溺れる規則を入れる。息の続く時間は、T50 の完了報告にある採った組の「上陸までの時間」の合計の 90 % の値をもとにし、水棲度が高いほど長くする。骨格は次のとおり
+  ```js
+  // src/sim/config.js(水の設定の並びに足す)
+  BREATH: <T50 の合計の上陸までの時間 90 % の値を整数秒に切り上げた値。30 より小さければ 30>, // 水棲度 0 の個体が水中で息の続く秒数
+  BREATH_AQUA: 4,  // 水棲度 1 で息の続く時間が (1 + この値) 倍になる
+
+  // src/sim/creatures.js の makeCreatureState が返す状態に wetFor: 0 を足す
+  // src/sim/creatures.js の updateCreatures。飢餓の判定の行の直後に足す
+  // 体の中心(根の体節)が水域の上で水面 +0.3 m より下にいる間、息を使う。水棲度が高いほど長く持つ
+  const under = sim.isWater(pos.x, pos.z) && pos.y < wl + 0.3;
+  c.wetFor = under ? c.wetFor + dt : 0;
+  if (c.wetFor > CFG.BREATH * (1 + CFG.BREATH_AQUA * c.aqua)) { kill(sim, c, '溺死'); continue; }
+  ```
+  - 水中の判定(水域の上で水面 +0.3 m より下)は、`tools/environment-check.mjs` の `classify` の `'wet'` と同じ考え方にそろえている
+  - `BREATH` に入れた値と、その元にした T50 の値をコメントと完了報告に書く
+  - 規則を変えるので `npm run check:sim` の状態ハッシュは T50 の値から変わる
+- **対象**: `src/sim/creatures.js`, `src/sim/config.js`
+- **要件**: R2, R5
+- **参照ファイル**:
+  - `src/sim/creatures.js:200-252`(変更対象。`updateCreatures` の死の判定)
+  - `src/sim/creatures.js:21-40`(変更対象。`makeCreatureState`)
+  - `src/sim/config.js:40-55`(変更対象。水の設定の並び)
+- **受け入れ基準**:
+  - [ ] `npm run check:sim` が完走する。新しい状態ハッシュを完了報告に書く
+  - [ ] `node tools/archipelago-check.mjs 600 1 --settings '{"islands":1}'` の状態ハッシュが `npm run check:sim` と同じ
+  - [ ] `node tools/environment-check.mjs 9000 1,2` の出力全体を完了報告に書く。合計の溺死が 1 以上で、合計の上陸の割合を T50 の採った組の値と並べて書く
+  - [ ] `node tools/diversity-check.mjs 9000 1,2` の 1.00 年の行で、両シードの個体数・実効種数を完了報告に書き、基準の 8 割(個体数 64・実効種数 4.0)を満たすかを書く
+- **依存**: T50
+
+## T52: 上陸の走性と溺死の結果を計画の記録に足す
+- **グループ**: lakeplants
+- **目的**: T49〜T51 の結果を `docs/plans/environment-ui.md` の「## #12 湖の植物」の節の末尾に、`### 上陸の走性と溺死` の節として足す。書く内容は次のとおり。値は T48〜T51 の完了報告から写す
+  - T48 で分かった上陸できない理由(主な理由「陸の方へ進めていない」と、陸への向き -0.11・上陸の割合 7.6%)
+  - T49 で足した規則(水上で、水棲度の低い個体ほど陸の方へ曲がり、歩みを速める)と、設定値 `LAND_TAXIS`・`LAND_GO` の意味
+  - T50 の 3 組の比較の表と、採った組・理由
+  - T51 で足した溺死の規則と `BREATH`・`BREATH_AQUA` の値、`BREATH` の元にした上陸までの時間
+  - T51 の後の `environment-check` の合計の行(入水・上陸・上陸の割合・水中で死亡・溺死)と、`diversity-check` の 1.00 年の行
+  - R2 の目安(上陸が入水の 3 割以上・転落がほぼ 0)に届いたかどうか
+- **対象**: `docs/plans/environment-ui.md`
+- **要件**: R2
+- **参照ファイル**:
+  - `docs/plans/environment-ui.md:308-374`(変更対象。#12 の節の書き方)
+- **受け入れ基準**:
+  - [ ] `docs/plans/environment-ui.md` の「## #12 湖の植物」の節の末尾に `### 上陸の走性と溺死` の節があり、上の 6 項目が書かれている
+  - [ ] 節の中の数値が T48〜T51 の完了報告の値と一致する
+- **依存**: T51
