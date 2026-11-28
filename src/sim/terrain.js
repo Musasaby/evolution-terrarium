@@ -8,18 +8,22 @@ const BASE_WATER = 1.2;  // 初期の湖面（climate.js の baseWater と同じ
 
 const SHORE = 1.10;    // 水際（u = 距離 / radius）。今の深い窪みで実際に水際になっていた位置にほぼ合わせる（面積を保つ）
 const RIM = 1.75;     // 水際の外で、元の地面の高さに戻りきる位置
-// 湖 1 つ分の窪みを当てた高さ。h: それまでの高さ / u: 湖の中心からの距離 ÷ radius
-function lakeHeight(h, u) {
+const SHORE_SLOPE = Math.tan(CFG.SHORE_MAX_SLOPE * Math.PI / 180);   // 水際から外へ登る坂の上限（高さ ÷ 距離）
+// 湖 1 つ分の窪みを当てた高さ。h: それまでの高さ / d: 湖の中心からの距離 m / radius: 湖の半径
+function lakeHeight(h, d, radius) {
+  const u = d / radius;
   if (u < SHORE) {
     const x = u / SHORE;
     const bed = BASE_WATER - CFG.LAKE_DEPTH * (1 - x * x) ** 2;   // 水際で傾き 0、中央で深さ LAKE_DEPTH
     return Math.min(h, bed);
   }
+  let hh = h;
   if (u < RIM && h > BASE_WATER) {
     const t = (u - SHORE) / (RIM - SHORE), s = t * t * (3 - 2 * t);   // smoothstep
-    return Math.min(h, BASE_WATER + (h - BASE_WATER) * s);
+    hh = BASE_WATER + (h - BASE_WATER) * s;
   }
-  return h;
+  // 水際から外は、上限の坂（RIM より外も含む）を超えて高くしない
+  return Math.min(hh, BASE_WATER + SHORE_SLOPE * (d - SHORE * radius));
 }
 
 export class Terrain {
@@ -96,7 +100,7 @@ export class Terrain {
       // 基本土高（山・ノイズ・端の盛り上がり）から湖の遠浅の窪みを当てる
       let h = this.baseHeight(x, z, nz);
       for (const lk of this.lakes) {
-        h = lakeHeight(h, Math.hypot(x - lk.x, z - lk.z) / lk.radius);
+        h = lakeHeight(h, Math.hypot(x - lk.x, z - lk.z), lk.radius);
       }
       this.H[i * W + j] = h;
     }
