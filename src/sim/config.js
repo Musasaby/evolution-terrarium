@@ -26,6 +26,8 @@ export const CFG = {
   RECOVER: [10, 20],   // 食べ尽くされた草が再び育ち始めるまでの秒数
   CANOPY: 0.9,         // 木の葉に届く高さ（地面からの m）
   LAKE_FRAC: 0.08,     // 湖の面積合計の、世界の面積に対する割合（湖の数は 1〜3 個で別に決まる）
+  LAKE_DEPTH: 3,       // 湖の中央の水深（m。底は湖面 1.2 m からこれだけ下。「転落」の判定 y < -20 より十分浅く保つ）
+  SHORE_MAX_SLOPE: 35, // 湖の水際から外へ登る坂の上限（度）。急すぎる崖と、周囲の半分以上が急な湖をなくす
   SENSE_R: 14,
   FERTILE: 0.5,        // 雑種の生存力がこれ以上なら「同じ種」とみなす
   // 食性（遺伝子 diet: 0=草, 0.5=木の葉, 1=肉）。得意な食べ物ほど多くのエネルギーを得る
@@ -37,8 +39,10 @@ export const CFG = {
   COMFORT: 12,         // tTol を持たない古いゲノムの既定値
   TTOL_COST: 0.006,    // 耐温幅 tTol が 1 広いほど基礎代謝がこの割合だけ増える
   // 水中の費用（浸かった体の割合に比例。水棲適応 aqua で下がる）
-  WATER_COST: 0.6,     // 水中の費用の基本値（1 秒あたり。浸かった体の割合を掛ける）
-  WATER_COST_VOL: 2.4, // 体積 1 あたりの上乗せ
+  WATER_COST: 0.3,     // 水中の費用の基本値（1 秒あたり。浸かった体の割合を掛ける）
+  WATER_COST_VOL: 1.6, // 体積 1 あたりの上乗せ
+  WATER_DAMPING: 0.6,  // 水中の体節の速度の減衰
+  BUOYANCY: 1.5,       // 浮力の強さ（体の重さに対する割合。1 を超えると水面に浮く）
   // 水棲適応（遺伝子 aqua）。水中の費用と減衰が aqua に応じて下がる代わりに、陸では基礎代謝が増える
   AQUA_WATER_CUT: 0.8, // 水中の費用・減衰が aqua に応じて最大この割合だけ下がる
   AQUA_LAND_COST: 0.25, // 陸にいる分だけ、基礎代謝が aqua × この割合ずつ増える
@@ -82,7 +86,7 @@ export const MAXJ = CFG.MAXP - 1;           // 関節の最大数
 export const NMEM = 2;                      // 記憶ニューロン数
 
 // 神経回路の寸法
-export const NI = 18 + MAXJ + NMEM;         // 入力
+export const NI = 20 + MAXJ + NMEM;         // 入力
 export const NH = 12;                       // 隠れ層
 export const NO = MAXJ + NMEM + 2;          // 関節 + 記憶 + 旋回 + 推進
 export const O_TURN = MAXJ + NMEM, O_GO = MAXJ + NMEM + 1;

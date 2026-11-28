@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui",
-  "group": "migrate",
-  "updated_at": "2026-11-28T15:32:26+09:00",
+  "branch": "develop/environment-ui-lake",
+  "updated_at": "2026-11-28T23:09:34+09:00",
+  "group": "lake",
   "tasks": [
     {
       "id": "T1",
@@ -28,37 +28,37 @@
     {
       "id": "T4",
       "title": "水・標高・移動の速さ・体節数を測る道具 environment-check を足す",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 2,
+      "commit": "8149eb00123c66dcfe4e6dc73dc3741aaa03de07"
     },
     {
       "id": "T5",
       "title": "水面より下の体節に浮力をかける",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "0757274e9bc489f7b8eee833b60d9f0376551d42"
     },
     {
       "id": "T6",
       "title": "湖を遠浅にして、底を浅くする",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "5809d00633ea4c4c954fdf759a7b1b679a172530"
     },
     {
       "id": "T7",
       "title": "浮力と湖の形を計測して調整する",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "cce0506a1576891c355188dacc8faf366e0c7076"
     },
     {
       "id": "T8",
       "title": "#39・#34 の結果を計画の記録に書く",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "eb7a6147eee72a580d7606bc6a6ff712198d45f2"
     },
     {
       "id": "T9",
@@ -255,6 +255,55 @@
       "status": "pending",
       "retries": 0,
       "commit": null
+    },
+    {
+      "id": "T37",
+      "title": "environment-check の入水・上陸を、動いて出入りしたときだけ数える",
+      "status": "done",
+      "retries": 0,
+      "commit": "afb5d8105df9ed3226d299291255985265960198"
+    },
+    {
+      "id": "T38",
+      "title": "湖の岸の坂に 35° の上限を設ける",
+      "status": "done",
+      "retries": 0,
+      "commit": "0dbec755a3aa4c9d278abb3f553dcceddf4ad944"
+    },
+    {
+      "id": "T39",
+      "title": "岸の坂の上限の後で、水中の費用を調整する",
+      "status": "done",
+      "retries": 0,
+      "commit": "5123294b012df0648a035d2c9b769a1c1afc8d0b"
+    },
+    {
+      "id": "T40",
+      "title": "上陸の数え方・岸の坂・水中の費用の結果を #34 の記録に足す",
+      "status": "done",
+      "retries": 0,
+      "commit": "e8cfb35930ff4218f97321a3318816f7952c51df"
+    },
+    {
+      "id": "T41",
+      "title": "水中の個体に「最寄りの陸の方向」の感覚を足す",
+      "status": "done",
+      "retries": 0,
+      "commit": "2970225e50195438830fc9bfcc11d4cfa56d4d6f"
+    },
+    {
+      "id": "T42",
+      "title": "陸の方向の感覚の後で、水中の減衰を調整する",
+      "status": "done",
+      "retries": 0,
+      "commit": "4eb0b7f5e70d73ed0f067c7b98e4fc14614d1898"
+    },
+    {
+      "id": "T43",
+      "title": "陸の方向の感覚と水中の減衰の結果を #34 の記録に足す",
+      "status": "done",
+      "retries": 0,
+      "commit": "8adccb68958fd1ae1122b165d2317ef2956d565e"
     }
   ]
 }
