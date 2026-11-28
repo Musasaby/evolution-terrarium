@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-next",
-  "updated_at": "2026-11-29T05:54:27+09:00",
+  "updated_at": "2026-11-29T06:15:48+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -315,9 +315,9 @@
     {
       "id": "T48",
       "title": "入水した個体が上陸できない理由を調べる道具 landing-check を足す",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "4c609a366216de41f62e16ec89097f3d1d2524f1"
     }
   ]
 }
