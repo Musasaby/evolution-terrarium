@@ -119,13 +119,19 @@ export function driveMotors(c) {
   const parts = c.genome.parts;
   let move = 0;
   const tired = c.energy < c.maxE * 0.08 ? 0.4 : 1;
-  // 生まれつきの走性：食べ物の方向へ曲がり（taxis）、食べ物がないときは歩みを速める（seek）。強さと向きは遺伝する
+  // 生まれつきの走性：食べ物の方向へ曲がり（taxis）、食べ物がないときは歩みを速める（seek）。強さと向きは遺伝する。
+  // 水上では陸の方へ曲がり、陸の方へ歩みを速める
   const s = c.sense, g = c.genome;
   const food = s && s.pp > 0 && c.ate <= 0;
-  const turn = Math.tanh(c.out[O_TURN] + (food ? (g.taxis ?? 0) * s.ps : 0));
+  // 水上(s.ls・s.lc のどちらかが 0 でない)では、水棲度の低い個体ほど陸の方へ曲がる。
+  // 陸が後ろ(lc < 0)のときは、横の成分の符号の側へいっぱいに曲がる
+  const wetK = s && (s.ls || s.lc) ? 1 - (c.aqua ?? 0) : 0;
+  const landSide = wetK ? (s.lc < 0 ? (s.ls >= 0 ? 1 : -1) : s.ls) : 0;
+  const steer = (food ? (g.taxis ?? 0) * s.ps : 0) * (1 - wetK) + CFG.LAND_TAXIS * (g.taxis ?? 0) * landSide * wetK;
+  const turn = Math.tanh(c.out[O_TURN] + steer);
   // 近くの同種が CROWD_FREE を超えた分だけ（CROWD_FREE 体ぶんで頭打ち）、歩みを速める
   const roam = CFG.CROWD_GO * Math.min(1, Math.max(0, ((c.crowd ?? 0) - CFG.CROWD_FREE) / CFG.CROWD_FREE));
-  const go = Math.tanh(c.out[O_GO] + (g.seek ?? 0) * (c.ate > 0 ? -0.6 : 0.6) + roam);
+  const go = Math.tanh(c.out[O_GO] + (g.seek ?? 0) * (c.ate > 0 ? -0.6 : 0.6) + roam + CFG.LAND_GO * wetK);
   for (let j = 0; j < c.joints.length; j++) {
     const p = parts[j + 1], jt = c.joints[j];
     const ph = c.phase + (p.ph ?? 0);
