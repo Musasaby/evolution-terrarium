@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T01:04:10+09:00",
+  "updated_at": "2026-11-29T01:09:24+09:00",
   "group": "mountain",
   "tasks": [
     {
@@ -84,9 +84,9 @@
     {
       "id": "T12",
       "title": "同種が密集しているほど、遠くへ動くようにする",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "29d55413ea5ee7b326f7a18474e9dec42a32a458"
     },
     {
       "id": "T13",
