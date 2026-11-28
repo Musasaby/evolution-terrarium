@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T20:37:45+09:00",
+  "updated_at": "2026-11-28T21:04:13+09:00",
   "group": "lake",
   "tasks": [
     {
@@ -259,9 +259,9 @@
     {
       "id": "T37",
       "title": "environment-check の入水・上陸を、動いて出入りしたときだけ数える",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "afb5d8105df9ed3226d299291255985265960198"
     },
     {
       "id": "T38",
