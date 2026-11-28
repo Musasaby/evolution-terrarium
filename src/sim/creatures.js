@@ -15,6 +15,8 @@ import { applyWater } from './water.js';
 // 生物の空間グリッド（8m 四方）のキー
 const CREATURE_CELL = 8;
 const creatureKey = (gx, gz) => (gx << 8) | gz;
+// 水中の個体が最寄りの陸を探すときに調べる距離（m）
+const LAND_D = [2, 4, 8, 16];
 
 export function makeCreatureState(sim, genome, opts) {
   const st = genomeStats(genome);
@@ -178,6 +180,20 @@ export function sense(sim, c) {
   // 「自分にとって今が寒いか暑いか」（自分の適温を基準にした温度差）
   s.temp = clamp((sim.tempAt(pos.x, pos.z) - c.topt) / 15, -1.5, 1.5);
   s.up = qRot(q, { x: 0, y: 0, z: 1 }).y;
+  // 水上にいるときだけ、8 方向のうち最も近い陸の方向を感じ取る
+  if (sim.isWater(pos.x, pos.z)) {
+    let bestD = Infinity, bestK = -1;
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4, dx = Math.cos(a), dz = Math.sin(a);
+      for (const d of LAND_D) {
+        if (!sim.isWater(pos.x + dx * d, pos.z + dz * d)) { if (d < bestD) { bestD = d; bestK = k; } break; }
+      }
+    }
+    if (bestK >= 0) {
+      const a = bestK * Math.PI / 4;
+      [s.ls, s.lc] = rel(pos.x + Math.cos(a) * bestD, pos.z + Math.sin(a) * bestD);
+    } else { s.ls = s.lc = 0; }
+  } else { s.ls = s.lc = 0; }
 }
 
 // 死骸の分解（倒れて動かなくなったら固定物にして物理計算を省く）
@@ -222,7 +238,7 @@ export function updateCreatures(sim, dt) {
     const wetK = 1 - CFG.AQUA_WATER_CUT * c.aqua;
     if (sub) {
       wet = (CFG.WATER_COST + CFG.WATER_COST_VOL * c.vol) * sub / c.bodies.length * wetK;
-      for (let i = 0; i < c.bodies.length; i++) c.bodies[i].setLinearDamping(c.pos[i].y < wl ? 2.5 * wetK : 0.1);
+      for (let i = 0; i < c.bodies.length; i++) c.bodies[i].setLinearDamping(c.pos[i].y < wl ? CFG.WATER_DAMPING * wetK : 0.1);
     } else if (c.wasWet) for (const b of c.bodies) b.setLinearDamping(0.1);
     c.wasWet = sub > 0;
     base *= 1 + CFG.AQUA_LAND_COST * c.aqua * (1 - sub / c.bodies.length);

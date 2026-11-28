@@ -1,15 +1,16 @@
 // ===== 祖先の用意：平地での試走による短い事前進化 =====
 // 本番の世界とは別の小さな物理世界をつくって試走させる。sim からは R・rng・個体の雛形づくりだけを使う。
 import { CFG } from './config.js';
-import { qRot } from './math.js';
+import { qRot, qAxis, clamp } from './math.js';
 import { randomGenome, cloneGenome, mutate, genomeStats } from './genetics.js';
 import { buildBody, readPose, readJointAngles, driveMotors, clampVel, travelDir } from './body.js';
 import { think } from './brain.js';
 import { makeCreatureState } from './creatures.js';
+import { applyWater } from './water.js';
 
 function trialWorld(R, half) {
   const w = new R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = CFG.DT;
-  w.createCollider(R.ColliderDesc.cuboid(half, 0.5, half).setTranslation(0, -0.5, 0).setFriction(1.0));
+  w.createCollider(R.ColliderDesc.cuboid(half, 0.5, half).setTranslation(0, -0.5, 0).setFriction(CFG.GROUND_FRICTION));
   return w;
 }
 // 試走用の個体（ID は消費しない）
@@ -35,7 +36,7 @@ export function trialDistance(sim, genome, secs = 8) {
   const w = trialWorld(sim.R, 50);
   const c = trialCreature(sim, w, genome, () => 0);
   const rs = () => rng.range(-1, 1);
-  c.sense = { ps: rs(), pc: rs(), pp: rng(), cs: rs(), cc: rs(), cp: rng() * 0.5, kin: rs(), size: rs() * 0.5, waterAhead: 0, slope: 0, temp: rs() * 0.5, up: 0 };
+  c.sense = { ps: rs(), pc: rs(), pp: rng(), cs: rs(), cc: rs(), cp: rng() * 0.5, kin: rs(), size: rs() * 0.5, waterAhead: 0, slope: 0, temp: rs() * 0.5, up: 0, ls: 0, lc: 0 };
   c.energy = c.maxE * 0.5;
   const n = secs / CFG.DT;
   let p0 = null;
@@ -50,13 +51,57 @@ export function trialDistance(sim, genome, secs = 8) {
   return bad ? 0 : d;
 }
 
+// 坂と浅瀬の試走
+const RAMP_X = 1, RAMP_DEG = 15, RAMP_L = 20, TRIAL_WL = 0.5;
+const RAMP_A = RAMP_DEG * Math.PI / 180;
+const rampH = (x) => x <= RAMP_X ? 0 : Math.min((x - RAMP_X) * Math.tan(RAMP_A), RAMP_L * Math.sin(RAMP_A));
+function climbWorld(R) {
+  const w = trialWorld(R, 50);
+  // 厚さ 1 m の板を RAMP_A だけ傾けて置く。上面が (RAMP_X, 0) から始まるように中心を決める
+  const cx = RAMP_X + Math.cos(RAMP_A) * RAMP_L / 2 + Math.sin(RAMP_A) * 0.5;
+  const cy = Math.sin(RAMP_A) * RAMP_L / 2 - Math.cos(RAMP_A) * 0.5;
+  w.createCollider(R.ColliderDesc.cuboid(RAMP_L / 2, 0.5, 10).setTranslation(cx, cy, 0)
+    .setRotation(qAxis({ x: 0, y: 0, z: 1 }, RAMP_A)).setFriction(CFG.GROUND_FRICTION));
+  return w;
+}
+// 浅瀬から坂を登る試走。根の体節が最も遠くまで進んだ所の坂の高さ rampH(x)（m）を返す
+export function trialClimb(sim, genome, secs = 4) {
+  const rng = sim.rng;
+  const w = climbWorld(sim.R);
+  const c = trialCreature(sim, w, genome, () => rng.range(-0.5, 0.5));
+  c.masses = c.bodies.map((b) => b.mass());
+  readPose(c);
+  c.energy = c.maxE * 0.5;
+  const s = c.sense = { ps: 0, pc: 0, pp: 0, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 0, slope: 0, temp: 0, up: 0, ls: 0, lc: 0 };
+  const tx = RAMP_X + RAMP_L * Math.cos(RAMP_A), tz = 0;
+  let best = 0;
+  for (let i = 0; i < secs / CFG.DT; i++) {
+    if (i % 4 === 0) {
+      const pos = c.bodies[0].translation(), q = c.bodies[0].rotation(), f = travelDir(c, q);
+      const ax = pos.x + f.x * 2.5;
+      s.waterAhead = rampH(ax) < TRIAL_WL ? 1 : 0;
+      s.slope = clamp((rampH(ax) - rampH(pos.x)) / 2.5, -1, 1);
+      const fx = f.x, fz = f.z;
+      const dx = tx - pos.x, dz = tz - pos.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
+      s.ps = fx * uz - fz * ux; s.pc = fx * ux + fz * uz; s.pp = Math.max(0.05, 1 - l / CFG.SENSE_R);
+      s.up = qRot(q, { x: 0, y: 0, z: 1 }).y;
+    }
+    applyWater(c, TRIAL_WL, CFG.DT);
+    tick(c, w);
+    const x = c.bodies[0].translation().x;
+    if (isFinite(x)) best = Math.max(best, rampH(x));
+  }
+  w.free();
+  return best;
+}
+
 // 平地での試走：感覚で示した目標方向へどれだけ近づけるか
 export function trialSteer(sim, genome, phases = 4, secs = 3.5) {
   const rng = sim.rng;
   const w = trialWorld(sim.R, 80);
   const c = trialCreature(sim, w, genome, () => rng() * 6.28);
   c.energy = c.maxE * 0.6;
-  const s = c.sense = { ps: 0, pc: 0, pp: 0, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 0, slope: 0, temp: 0, up: 0 };
+  const s = c.sense = { ps: 0, pc: 0, pp: 0, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 0, slope: 0, temp: 0, up: 0, ls: 0, lc: 0 };
   let score = 0;
   const settle = 30;
   for (let i = 0; i < settle; i++) tick(c, w);
@@ -89,7 +134,8 @@ export function trialSteer(sim, genome, phases = 4, secs = 3.5) {
 export function evolvedFounder(sim, pop = 10, gens = 4) {
   const rng = sim.rng;
   // 体の大きさあたりの前進距離で評価する
-  const score = (g) => trialDistance(sim, g, 6) / (0.6 + Math.sqrt(genomeStats(g).vol));
+  const CLIMB_W = 1;
+  const score = (g) => trialDistance(sim, g, 4) / (0.6 + Math.sqrt(genomeStats(g).vol)) + CLIMB_W * trialClimb(sim, g, 4);
   let cands = [];
   for (let i = 0; i < pop; i++) { const g = randomGenome(rng); cands.push({ g, f: score(g) }); }
   for (let gen = 1; gen < gens; gen++) {

@@ -20,6 +20,7 @@ export const CFG = {
   MAX_PLANTS: 2000,
   MAX_SOFT_PLANTS: 1000, // 草類（soft）の上限。MAX_SOFT_PLANTS + MAX_HARD_PLANTS === MAX_PLANTS
   MAX_HARD_PLANTS: 1000, // 木類（soft でない）の上限
+  GROUND_FRICTION: 2.0, // 地面（地形の当たり判定）の摩擦係数。体節は 1.0。大きいほど坂を登りやすい
   DENSITY: 40,
   FOOD_GAIN: 4.5,      // 食べた量に対して得られるエネルギーの倍率
   GRAZE_FLOOR: 0.2,    // 草がここまで食べ尽くされると、しばらく回復を待つ
@@ -27,6 +28,7 @@ export const CFG = {
   CANOPY: 0.9,         // 木の葉に届く高さ（地面からの m）
   LAKE_FRAC: 0.08,     // 湖の面積合計の、世界の面積に対する割合（湖の数は 1〜3 個で別に決まる）
   LAKE_DEPTH: 3,       // 湖の中央の水深（m。底は湖面 1.2 m からこれだけ下。「転落」の判定 y < -20 より十分浅く保つ）
+  SHORE_MAX_SLOPE: 35, // 湖の水際から外へ登る坂の上限（度）。急すぎる崖と、周囲の半分以上が急な湖をなくす
   SENSE_R: 14,
   FERTILE: 0.5,        // 雑種の生存力がこれ以上なら「同じ種」とみなす
   // 食性（遺伝子 diet: 0=草, 0.5=木の葉, 1=肉）。得意な食べ物ほど多くのエネルギーを得る
@@ -38,8 +40,9 @@ export const CFG = {
   COMFORT: 12,         // tTol を持たない古いゲノムの既定値
   TTOL_COST: 0.006,    // 耐温幅 tTol が 1 広いほど基礎代謝がこの割合だけ増える
   // 水中の費用（浸かった体の割合に比例。水棲適応 aqua で下がる）
-  WATER_COST: 0.6,     // 水中の費用の基本値（1 秒あたり。浸かった体の割合を掛ける）
-  WATER_COST_VOL: 2.4, // 体積 1 あたりの上乗せ
+  WATER_COST: 0.3,     // 水中の費用の基本値（1 秒あたり。浸かった体の割合を掛ける）
+  WATER_COST_VOL: 1.6, // 体積 1 あたりの上乗せ
+  WATER_DAMPING: 0.6,  // 水中の体節の速度の減衰
   BUOYANCY: 1.5,       // 浮力の強さ（体の重さに対する割合。1 を超えると水面に浮く）
   // 水棲適応（遺伝子 aqua）。水中の費用と減衰が aqua に応じて下がる代わりに、陸では基礎代謝が増える
   AQUA_WATER_CUT: 0.8, // 水中の費用・減衰が aqua に応じて最大この割合だけ下がる
@@ -53,6 +56,7 @@ export const CFG = {
   CROWD_R: 6,
   CROWD_FREE: 6,
   CROWD_K: 0.06,
+  CROWD_GO: 1.5, // 密集しているほど推進を強める量（神経の出力に足す値の上限）
   // 疫病：全個体に占める割合が PLAGUE_SHARE を超えた種で流行しうる
   PLAGUE_SHARE: 0.3,
   PLAGUE_P: 0.15,      // 判定1回あたりの発生確率＝(割合−PLAGUE_SHARE)×これ
@@ -84,7 +88,7 @@ export const MAXJ = CFG.MAXP - 1;           // 関節の最大数
 export const NMEM = 2;                      // 記憶ニューロン数
 
 // 神経回路の寸法
-export const NI = 18 + MAXJ + NMEM;         // 入力
+export const NI = 20 + MAXJ + NMEM;         // 入力
 export const NH = 12;                       // 隠れ層
 export const NO = MAXJ + NMEM + 2;          // 関節 + 記憶 + 旋回 + 推進
 export const O_TURN = MAXJ + NMEM, O_GO = MAXJ + NMEM + 1;
