@@ -20,6 +20,7 @@ export const CFG = {
   MAX_PLANTS: 2000,
   MAX_SOFT_PLANTS: 1000, // 草類（soft）の上限。MAX_SOFT_PLANTS + MAX_HARD_PLANTS === MAX_PLANTS
   MAX_HARD_PLANTS: 1000, // 木類（soft でない）の上限
+  GROUND_FRICTION: 2.0, // 地面（地形の当たり判定）の摩擦係数。体節は 1.0。大きいほど坂を登りやすい
   DENSITY: 40,
   FOOD_GAIN: 4.5,      // 食べた量に対して得られるエネルギーの倍率
   GRAZE_FLOOR: 0.2,    // 草がここまで食べ尽くされると、しばらく回復を待つ
@@ -55,6 +56,7 @@ export const CFG = {
   CROWD_R: 6,
   CROWD_FREE: 6,
   CROWD_K: 0.06,
+  CROWD_GO: 1.5, // 密集しているほど推進を強める量（神経の出力に足す値の上限）
   // 疫病：全個体に占める割合が PLAGUE_SHARE を超えた種で流行しうる
   PLAGUE_SHARE: 0.3,
   PLAGUE_P: 0.15,      // 判定1回あたりの発生確率＝(割合−PLAGUE_SHARE)×これ

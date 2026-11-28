@@ -19,6 +19,6 @@ export const speciesCss = (sp, light = 55) => { const [h, s, dl] = speciesHsl(sp
 
 // 植物種ごとの基本色（plant-species.js の name と対応）
 export const PLANT_COLORS = {
-  草: '#5f9a3e', 花: '#4f8a3a', 葦: '#8a9a52', 低木: '#3f6f34', 広葉樹: '#3d7a35', 針葉樹: '#25543a', サボテン: '#5f8d4e', 苔: '#56703a',
+  草: '#5f9a3e', 花: '#4f8a3a', 葦: '#8a9a52', 低木: '#3f6f34', 広葉樹: '#3d7a35', 針葉樹: '#25543a', サボテン: '#5f8d4e', 苔: '#56703a', 高山草: '#7f9c5c',
 };
 export const BLOOM_COLORS = ['#e8d36a', '#e889a6', '#f2efe6', '#a38fe0'];

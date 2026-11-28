@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T23:09:34+09:00",
-  "group": "lake",
+  "branch": "develop/environment-ui-mountain",
+  "updated_at": "2026-11-29T01:46:26+09:00",
+  "group": "mountain",
   "tasks": [
     {
       "id": "T1",
@@ -63,44 +63,44 @@
     {
       "id": "T9",
       "title": "高山草を足し、地面の摩擦を上げる",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "6cbc8c451bb0d48ec9c96f4d8d4933a7cd1ef50f"
     },
     {
       "id": "T10",
       "title": "高山草の形と色を描く",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "4a54ee3cce567419efefadf098f72e8b4f1e8f7e"
     },
     {
       "id": "T11",
       "title": "祖先の試走に坂と浅瀬を入れる",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "3960c506a84fda4d2c6af2353f1c201e736e3482"
     },
     {
       "id": "T12",
       "title": "同種が密集しているほど、遠くへ動くようにする",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "29d55413ea5ee7b326f7a18474e9dec42a32a458"
     },
     {
       "id": "T13",
       "title": "山と移動を計測して調整する",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "5605137260b808cd8b0c6fd2e70d57860cad76ad"
     },
     {
       "id": "T14",
       "title": "#35 の結果を計画の記録に書く",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "095585e0cd056224347a5a3481a4c5589e60a796"
     },
     {
       "id": "T15",

@@ -91,7 +91,7 @@ export class Sim {
   buildTerrainCollider() {
     const R = this.R, N = this.grid, S = this.size;
     if (this.terrainCol) this.world.removeCollider(this.terrainCol, false);
-    this.terrainCol = this.world.createCollider(R.ColliderDesc.heightfield(N, N, this.terrain.H, { x: S, y: 1, z: S }).setFriction(1.0));
+    this.terrainCol = this.world.createCollider(R.ColliderDesc.heightfield(N, N, this.terrain.H, { x: S, y: 1, z: S }).setFriction(CFG.GROUND_FRICTION));
     this.colliderOwner.set(this.terrainCol.handle, { kind: 't' });
     if (!this.walls) {
       this.walls = [];
