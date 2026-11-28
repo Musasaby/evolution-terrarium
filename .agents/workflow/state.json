@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T23:05:45+09:00",
+  "updated_at": "2026-11-28T23:09:34+09:00",
   "group": "lake",
   "tasks": [
     {
@@ -301,9 +301,9 @@
     {
       "id": "T43",
       "title": "陸の方向の感覚と水中の減衰の結果を #34 の記録に足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "8adccb68958fd1ae1122b165d2317ef2956d565e"
     }
   ]
 }
