@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T00:59:17+09:00",
+  "updated_at": "2026-11-29T01:04:10+09:00",
   "group": "mountain",
   "tasks": [
     {
@@ -77,9 +77,9 @@
     {
       "id": "T11",
       "title": "祖先の試走に坂と浅瀬を入れる",
-      "status": "in_progress",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "3960c506a84fda4d2c6af2353f1c201e736e3482"
     },
     {
       "id": "T12",
