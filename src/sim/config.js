@@ -41,6 +41,7 @@ export const CFG = {
   // 水中の費用（浸かった体の割合に比例。水棲適応 aqua で下がる）
   WATER_COST: 0.3,     // 水中の費用の基本値（1 秒あたり。浸かった体の割合を掛ける）
   WATER_COST_VOL: 1.6, // 体積 1 あたりの上乗せ
+  WATER_DAMPING: 2.5,  // 水中の体節の速度の減衰
   BUOYANCY: 1.5,       // 浮力の強さ（体の重さに対する割合。1 を超えると水面に浮く）
   // 水棲適応（遺伝子 aqua）。水中の費用と減衰が aqua に応じて下がる代わりに、陸では基礎代謝が増える
   AQUA_WATER_CUT: 0.8, // 水中の費用・減衰が aqua に応じて最大この割合だけ下がる
@@ -85,7 +86,7 @@ export const MAXJ = CFG.MAXP - 1;           // 関節の最大数
 export const NMEM = 2;                      // 記憶ニューロン数
 
 // 神経回路の寸法
-export const NI = 18 + MAXJ + NMEM;         // 入力
+export const NI = 20 + MAXJ + NMEM;         // 入力
 export const NH = 12;                       // 隠れ層
 export const NO = MAXJ + NMEM + 2;          // 関節 + 記憶 + 旋回 + 推進
 export const O_TURN = MAXJ + NMEM, O_GO = MAXJ + NMEM + 1;

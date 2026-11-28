@@ -8,7 +8,7 @@ import { clamp } from './math.js';
 //  4〜6 最寄りの植物（横・前・近さ） / 7〜9 最寄りの生物（横・前・近さ）
 //  10 相手が同類か / 11 相手の大きさ / 12 前方の水 / 13 前方の勾配 / 14 気温 / 15 体の上向き
 //  16 食べている / 17 傷ついている
-//  18〜 関節角（MAXJ 個）, その後に記憶（NMEM 個）
+//  18〜 関節角（MAXJ 個）, その後に記憶（NMEM 個）, その後に最寄りの陸（横・前。水上のときだけ）
 export function think(c, dt) {
   c.phase += c.genome.freq * dt * Math.PI * 2;
   const s = c.sense, I = c.inp;
@@ -18,6 +18,7 @@ export function think(c, dt) {
   const nj = c.joints.length, parts = c.genome.parts;
   for (let j = 0; j < MAXJ; j++) I[18 + j] = j < nj ? clamp((c.angles[j] - parts[j + 1].a0) / (parts[j + 1].range + 1e-3), -1.5, 1.5) : 0;
   for (let m = 0; m < NMEM; m++) I[18 + MAXJ + m] = c.mem[m];
+  I[18 + MAXJ + NMEM] = s.ls; I[19 + MAXJ + NMEM] = s.lc;
   const B = c.genome.brain, Hh = c.hidden, O = c.out;
   for (let h = 0; h < NH; h++) {
     let a = B[NW1 + h];

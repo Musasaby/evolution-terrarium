@@ -35,7 +35,7 @@ export function trialDistance(sim, genome, secs = 8) {
   const w = trialWorld(sim.R, 50);
   const c = trialCreature(sim, w, genome, () => 0);
   const rs = () => rng.range(-1, 1);
-  c.sense = { ps: rs(), pc: rs(), pp: rng(), cs: rs(), cc: rs(), cp: rng() * 0.5, kin: rs(), size: rs() * 0.5, waterAhead: 0, slope: 0, temp: rs() * 0.5, up: 0 };
+  c.sense = { ps: rs(), pc: rs(), pp: rng(), cs: rs(), cc: rs(), cp: rng() * 0.5, kin: rs(), size: rs() * 0.5, waterAhead: 0, slope: 0, temp: rs() * 0.5, up: 0, ls: 0, lc: 0 };
   c.energy = c.maxE * 0.5;
   const n = secs / CFG.DT;
   let p0 = null;
@@ -56,7 +56,7 @@ export function trialSteer(sim, genome, phases = 4, secs = 3.5) {
   const w = trialWorld(sim.R, 80);
   const c = trialCreature(sim, w, genome, () => rng() * 6.28);
   c.energy = c.maxE * 0.6;
-  const s = c.sense = { ps: 0, pc: 0, pp: 0, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 0, slope: 0, temp: 0, up: 0 };
+  const s = c.sense = { ps: 0, pc: 0, pp: 0, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 0, slope: 0, temp: 0, up: 0, ls: 0, lc: 0 };
   let score = 0;
   const settle = 30;
   for (let i = 0; i < settle; i++) tick(c, w);
