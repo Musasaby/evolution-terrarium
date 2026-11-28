@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T01:38:33+09:00",
+  "updated_at": "2026-11-29T01:46:26+09:00",
   "group": "mountain",
   "tasks": [
     {
@@ -98,9 +98,9 @@
     {
       "id": "T14",
       "title": "#35 の結果を計画の記録に書く",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "095585e0cd056224347a5a3481a4c5589e60a796"
     },
     {
       "id": "T15",
