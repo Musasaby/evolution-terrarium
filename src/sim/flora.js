@@ -54,7 +54,7 @@ export class Flora {
   add(sp, x, z, energyFrac) {
     const R = this.R, rng = this.rng;
     const size = rng.range(0.75, 1.3);
-    const y = this.terrain.heightAt(x, z);
+    const y = sp.float ? this.climate.water : this.terrain.heightAt(x, z);
     const p = {
       id: rng() * 1e9 | 0, sp, spIdx: PLANT_SPECIES.indexOf(sp), x, z, y, size,
       maxE: sp.maxE * size * size, energy: 0, age: 0, rot: rng() * Math.PI * 2,
@@ -98,10 +98,10 @@ export class Flora {
       const sNow = this.suitability(p.sp, p.x, p.z, false, soil);
       const sMean = this.suitability(p.sp, p.x, p.z, true, soil);
       // 地形変化で地面の高さが変わったら追従
-      const ny = this.terrain.heightAt(p.x, p.z);
+      const ny = p.sp.float ? wl : this.terrain.heightAt(p.x, p.z);
       if (Math.abs(ny - p.y) > 0.05) { p.y = ny; const hh = p.sp.hh * p.size; p.col.setTranslation({ x: p.x, y: ny + hh - 0.05, z: p.z }); }
       if (p.health === undefined) p.health = 1;
-      if (!p.sp.wet && ny < wl - 0.1) p.health -= 0.1 * dt;
+      if (!p.sp.wet && !p.sp.float && ny < wl - 0.1) p.health -= 0.1 * dt;
       if (sMean < 0.15) p.health -= 0.025 * dt;
       else if (p.health < 1) p.health = Math.min(1, p.health + 0.01 * dt);
       if (p.age > p.life) p.health -= 0.03 * dt;

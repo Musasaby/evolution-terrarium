@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T01:46:26+09:00",
-  "group": "mountain",
+  "branch": "develop/environment-ui-next",
+  "updated_at": "2026-11-29T06:15:48+09:00",
+  "group": "lakeplants",
   "tasks": [
     {
       "id": "T1",
@@ -105,37 +105,37 @@
     {
       "id": "T15",
       "title": "水面に浮かぶ草「浮草」を足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "80fe3470a7df1637313df78e5ac4157055a9d39c"
     },
     {
       "id": "T16",
       "title": "水棲度の高い個体ほど浮草から多く得る。水棲度のばらつきを集計する",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "052e2ed36a621de4a1acd9c0346c6621ddb713f2"
     },
     {
       "id": "T17",
       "title": "浮草の形と色を描く",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "127f0c2e1cd1fec733a74feea6b0e240ca530e98"
     },
     {
       "id": "T18",
       "title": "湖の植物を計測して調整する",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "e5b526afbbcd9bda0be0a1772e6707f9001c3014"
     },
     {
       "id": "T19",
       "title": "#12 の結果を計画の記録に書く",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "1a706e4cd74d38a82ebbfd1ecddb4b2fe67a72ae"
     },
     {
       "id": "T20",
@@ -304,6 +304,20 @@
       "status": "done",
       "retries": 0,
       "commit": "8adccb68958fd1ae1122b165d2317ef2956d565e"
+    },
+    {
+      "id": "T44",
+      "title": "入水から上陸までの時間と溺死の数を environment-check に出す",
+      "status": "done",
+      "retries": 0,
+      "commit": "266ddba972a34a5ba4d1bfcf626104eb6c45011b"
+    },
+    {
+      "id": "T48",
+      "title": "入水した個体が上陸できない理由を調べる道具 landing-check を足す",
+      "status": "done",
+      "retries": 1,
+      "commit": "4c609a366216de41f62e16ec89097f3d1d2524f1"
     }
   ]
 }
