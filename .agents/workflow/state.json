@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T01:09:24+09:00",
+  "updated_at": "2026-11-29T01:38:33+09:00",
   "group": "mountain",
   "tasks": [
     {
@@ -91,9 +91,9 @@
     {
       "id": "T13",
       "title": "山と移動を計測して調整する",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "5605137260b808cd8b0c6fd2e70d57860cad76ad"
     },
     {
       "id": "T14",
