@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T21:35:59+09:00",
+  "updated_at": "2026-11-28T22:53:13+09:00",
   "group": "lake",
   "tasks": [
     {
@@ -287,9 +287,9 @@
     {
       "id": "T41",
       "title": "水中の個体に「最寄りの陸の方向」の感覚を足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "2970225e50195438830fc9bfcc11d4cfa56d4d6f"
     },
     {
       "id": "T42",
