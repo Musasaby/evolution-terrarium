@@ -7,7 +7,7 @@ import { CFG } from '../sim/index.js';
 import { PLANT_COLORS, BLOOM_COLORS } from './palette.js';
 
 const REBUILD_MS = 1500;   // 植物は動かないので、ときどき作り直せば十分
-const CAPACITY = { blade: 11000, stem: 6000, ball: 6000, cone: 3000, disc: 1800 };
+const CAPACITY = { blade: 11000, stem: 6000, ball: 6000, cone: 3000, disc: 4000 };
 
 const brown = new THREE.Color('#8a7448'), snow = new THREE.Color('#e9eef0'), orange = new THREE.Color('#c9772f');
 const trunkLight = new THREE.Color('#5b4632'), trunkDark = new THREE.Color('#4e3a2a');
@@ -58,6 +58,13 @@ const SHAPES = {
     const g = 0.6 + 0.4 * f;
     put('stem', x, y, z, 0.16 * s, 1.2 * s, 0.16 * s, 0, 0, 0, trunkDark);
     for (let k = 0; k < 3; k++) put('cone', x, y + (0.8 + k * 0.9) * s, z, (1.2 - k * 0.3) * s * g, 1.5 * s, (1.2 - k * 0.3) * s * g, 0, 0, 0, base);
+  },
+  浮草({ x, y, z, s, f, base, r }, put) {
+    const n = 3 + Math.floor(r() * 3);
+    for (let k = 0; k < n; k++) {
+      const a = r() * 6.28, d = r() * 0.6 * s, rad = (0.25 + 0.15 * f) * s;
+      put('disc', x + Math.cos(a) * d, y, z + Math.sin(a) * d, rad, 1, rad, 0, r() * 6.28, 0, base);
+    }
   },
   サボテン({ x, y, z, s, f, base, r }, put) {
     const h = (1.2 + 0.6 * f) * s;
