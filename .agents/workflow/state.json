@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-mountain",
-  "updated_at": "2026-11-29T00:55:57+09:00",
+  "updated_at": "2026-11-29T00:59:17+09:00",
   "group": "mountain",
   "tasks": [
     {
@@ -70,14 +70,14 @@
     {
       "id": "T10",
       "title": "高山草の形と色を描く",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "4a54ee3cce567419efefadf098f72e8b4f1e8f7e"
     },
     {
       "id": "T11",
       "title": "祖先の試走に坂と浅瀬を入れる",
-      "status": "pending",
+      "status": "in_progress",
       "retries": 0,
       "commit": null
     },
