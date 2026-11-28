@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
+  "updated_at": "2026-11-28T20:37:45+09:00",
   "group": "lake",
-  "updated_at": "2026-11-28T17:44:18+09:00",
   "tasks": [
     {
       "id": "T1",
@@ -252,6 +252,34 @@
     {
       "id": "T36",
       "title": "UI の新しい部品と、種の詳しい情報の流れを ARCHITECTURE.md に書く",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T37",
+      "title": "environment-check の入水・上陸を、動いて出入りしたときだけ数える",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T38",
+      "title": "湖の岸の坂に 35° の上限を設ける",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T39",
+      "title": "岸の坂の上限の後で、水中の費用を調整する",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T40",
+      "title": "上陸の数え方・岸の坂・水中の費用の結果を #34 の記録に足す",
       "status": "pending",
       "retries": 0,
       "commit": null
