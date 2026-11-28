@@ -56,6 +56,7 @@ export const CFG = {
   CROWD_R: 6,
   CROWD_FREE: 6,
   CROWD_K: 0.06,
+  CROWD_GO: 0.8, // 密集しているほど推進を強める量（神経の出力に足す値の上限）
   // 疫病：全個体に占める割合が PLAGUE_SHARE を超えた種で流行しうる
   PLAGUE_SHARE: 0.3,
   PLAGUE_P: 0.15,      // 判定1回あたりの発生確率＝(割合−PLAGUE_SHARE)×これ
