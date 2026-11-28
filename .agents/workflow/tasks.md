@@ -969,3 +969,54 @@
 - **受け入れ基準**:
   - [ ] `docs/plans/environment-ui.md` の `## #34` の節に `SHORE_MAX_SLOPE` と `WATER_COST` を含む行があり、T37・T38・T39 の前後の値の表がある
 - **依存**: T8, T39
+
+## T41: 水中の個体に「最寄りの陸の方向」の感覚を足す
+- **目的**: T39 の後も、上陸の割合は seed 1 が 0.0%、seed 2 が 12.2% で、目安の 3 割に届いていない。Issue #34 の「追加の調査」の 3 では、seed 2 の水中の死の 96% が湖の中央寄り(`u < 0.8`)で起きていて、個体は陸の方向が分からないまま湖にとどまっている。改善案 C のとおり、水中の個体に最寄りの陸の方向を感じ取らせる。今の入力の意味と並びは変えず、末尾に入力を 2 つ足す
+  - `src/sim/creatures.js` の `sense` に、次の処理を足す。根の体節の位置 `pos` が水上(`sim.isWater(pos.x, pos.z)`)のとき、8 方向(角度 `k × π / 4`、`k = 0〜7`)のそれぞれで、距離 2・4・8・16 m の順に点を調べる。最初に `sim.isWater` が偽になった点を、その方向の陸とする。見つかった方向のうち距離の最も短い方向を採る(同じ距離なら `k` の小さい方)。その点を既存の `rel(tx, tz)` に渡し、結果を `s.ls`(横)と `s.lc`(前)にする。水上でないとき、または陸が見つからないときは `s.ls = s.lc = 0` にする。調べる距離は `const LAND_D = [2, 4, 8, 16]` として関数の外に置く
+  - `src/sim/brain.js` の `think` で、記憶の後ろに `I[18 + MAXJ + NMEM] = s.ls` と `I[19 + MAXJ + NMEM] = s.lc` を足す。冒頭の入力の並びのコメントに「その後に最寄りの陸(横・前。水上のときだけ)」を足す
+  - `src/sim/config.js` の `NI` を `20 + MAXJ + NMEM` にする。水中の減衰の係数 `2.5`(`src/sim/creatures.js` の `setLinearDamping(c.pos[i].y < wl ? 2.5 * wetK : 0.1)`)を `CFG.WATER_DAMPING: 2.5`(水中の体節の速度の減衰。値は変えない)に移す
+  - `src/sim/founder.js` の試走で使う `c.sense` の 2 か所(38 行・59 行付近)に `ls: 0, lc: 0` を足す(未定義のまま読むと入力が NaN になるため)
+- **対象**: `src/sim/creatures.js`, `src/sim/brain.js`, `src/sim/config.js`, `src/sim/founder.js`
+- **要件**: R2
+- **グループ**: lake
+- **参照ファイル**:
+  - `src/sim/creatures.js:150-182`(変更対象。`sense`)
+  - `src/sim/creatures.js:219-227`(変更対象。水中の減衰)
+  - `src/sim/brain.js:1-30`(変更対象。入力の並び)
+  - `src/sim/config.js:40-46`, `src/sim/config.js:84-92`(変更対象。水の設定値と `NI`)
+  - `src/sim/founder.js:30-65`(変更対象。試走の感覚)
+  - `src/sim/genetics.js:50-70`(参照のみ。関節の入力の位置 `18 + j` を使っている)
+- **受け入れ基準**:
+  - [ ] `grep -n "LAND_D\|s.ls" src/sim/creatures.js` と `grep -n "WATER_DAMPING" src/sim/config.js src/sim/creatures.js` がそれぞれ 1 行以上を出す
+  - [ ] `npm run check:sim` の状態ハッシュ・1 ステップ平均・区間ごとの所要時間を報告する(入力が増えるのでハッシュは変わる)。1 ステップ平均が T39 の 7.64 ms から 10% 以上増えた場合は、その旨を書く
+  - [ ] `node tools/archipelago-check.mjs 600 20261007 --settings '{"islands":1}'` の状態ハッシュが `npm run check:sim` と同じ
+  - [ ] `node tools/environment-check.mjs 9000 1,2` の出力全体を完了報告に書き、シードごとの上陸の割合を T39 の値(seed 1 が 0.0%、seed 2 が 12.2%)と比べる
+- **依存**: T39
+
+## T42: 陸の方向の感覚の後で、水中の減衰を調整する
+- **目的**: T41 の感覚で、`node tools/environment-check.mjs 9000 1,2` と `node tools/diversity-check.mjs 9000 1,2` を実行し、上陸の割合と多様性を確かめる。条件は T39 と同じで、**シードごとに**上陸の割合が 30% 以上、合計の転落が 1 以下、各シードの個体数と実効種数がどちらも多様性の基準の 8 割以上。満たさなければ、`WATER_COST` 0.3・`WATER_COST_VOL` 1.6・`BUOYANCY` 1.5・`LAKE_DEPTH` 3・`SHORE_MAX_SLOPE` 35 は変えずに、`WATER_DAMPING` を (1) 1.5、(2) 1.0、(3) 0.6 の順に 1 つずつ試し、最初に満たした値を採る。どの値も満たさなければ、満たせなかった条件の数が最も少ない値を採り(同数なら、多様性の最小比(4 つの値それぞれの、基準の 8 割に対する比の最小値)が高い方)、その旨を報告する。値を変えるのは `src/sim/config.js` だけ。シミュレーションは決定的なので、同じ組を測り直さない。多様性の基準は T39 の完了報告と同じ値(seed 1 が個体数 123・実効種数 10.7、seed 2 が 193・5.0)を使う
+- **対象**: `src/sim/config.js`
+- **要件**: R2
+- **グループ**: lake
+- **参照ファイル**:
+  - `src/sim/config.js`(変更対象。`WATER_DAMPING`)
+  - `.agents/workflow/runs/T39-1/report.md`(T39 の結果の表と多様性の基準)
+- **受け入れ基準**:
+  - [ ] 試した組ごとに(何も変えない組を含む)、`node tools/environment-check.mjs 9000 1,2` のシードごとの水の行と合計の行、`node tools/diversity-check.mjs 9000 1,2` の 1.00 年の行(各シードの個体数・実効種数と、基準の 8 割に対する比)を、完了報告に表で書く
+  - [ ] 採った値で、シードごとの上陸の割合が 30% 以上、合計の転落が 1 以下、各シードの個体数と実効種数がどちらも多様性の基準の 8 割以上(満たせなかった場合は、その旨と採った値)
+  - [ ] `npm run check:sim` の状態ハッシュ・1 ステップ平均・区間ごとの所要時間を報告する
+- **依存**: T41
+
+## T43: 陸の方向の感覚と水中の減衰の結果を #34 の記録に足す
+- **目的**: `docs/plans/environment-ui.md` の `## #34` の節の末尾(T40 で足した記録の後)に、次を足す。既存の表と文は書き換えない
+  - T40 の時点で上陸の割合が目安に届かなかったため、改善案 C(最寄りの陸の方向の感覚)を入れたこと。入力の並び(末尾に横・前の 2 つ、水上のときだけ値が入る)と、調べる方向と距離(8 方向・2・4・8・16 m)
+  - T41 の前後のシードごとの上陸の割合と、1 ステップ平均の所要時間(T41 の完了報告の値)
+  - T42 で試した `WATER_DAMPING` ごとの表と、採った値と理由(T42 の完了報告の値)。満たせなかった条件があれば、その旨と残った差
+- **対象**: `docs/plans/environment-ui.md`
+- **要件**: R2
+- **グループ**: lake
+- **参照ファイル**:
+  - `docs/plans/environment-ui.md`(変更対象。`## #34` の節)
+- **受け入れ基準**:
+  - [ ] `docs/plans/environment-ui.md` の `## #34` の節に `WATER_DAMPING` と「陸の方向」を含む行があり、T41・T42 の値の表がある
+- **依存**: T40, T42

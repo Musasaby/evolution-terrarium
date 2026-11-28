@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-lake",
-  "updated_at": "2026-11-28T21:31:02+09:00",
+  "updated_at": "2026-11-28T21:35:59+09:00",
   "group": "lake",
   "tasks": [
     {
@@ -283,6 +283,27 @@
       "status": "done",
       "retries": 0,
       "commit": "e8cfb35930ff4218f97321a3318816f7952c51df"
+    },
+    {
+      "id": "T41",
+      "title": "水中の個体に「最寄りの陸の方向」の感覚を足す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T42",
+      "title": "陸の方向の感覚の後で、水中の減衰を調整する",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T43",
+      "title": "陸の方向の感覚と水中の減衰の結果を #34 の記録に足す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
     }
   ]
 }
