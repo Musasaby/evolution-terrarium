@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-landing",
-  "updated_at": "2026-11-29T06:54:58+09:00",
+  "updated_at": "2026-11-29T08:51:06+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -322,9 +322,9 @@
     {
       "id": "T49",
       "title": "水上で陸の方へ曲がる生まれつきの走性を足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "6f9d5c3358cde3baf8b08e3063378ecf658052f8"
     },
     {
       "id": "T50",
