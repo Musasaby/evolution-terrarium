@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-next",
-  "updated_at": "2026-11-29T02:31:46+09:00",
+  "updated_at": "2026-11-29T02:35:33+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -112,14 +112,14 @@
     {
       "id": "T16",
       "title": "水棲度の高い個体ほど浮草から多く得る。水棲度のばらつきを集計する",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "052e2ed36a621de4a1acd9c0346c6621ddb713f2"
     },
     {
       "id": "T17",
       "title": "浮草の形と色を描く",
-      "status": "pending",
+      "status": "in_progress",
       "retries": 0,
       "commit": null
     },
