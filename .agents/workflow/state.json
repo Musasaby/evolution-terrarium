@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-29T13:08:00+09:00",
+  "updated_at": "2026-11-29T13:18:18+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -161,9 +161,9 @@
     {
       "id": "T23",
       "title": "#38 の結果を計画の記録に書く",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 2,
+      "commit": "aa396b6f3208a3745c3f0e2523727cd40eb58bd3"
     },
     {
       "id": "T24",
