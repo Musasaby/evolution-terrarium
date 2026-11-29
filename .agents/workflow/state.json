@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-landing",
-  "updated_at": "2026-11-29T08:51:06+09:00",
+  "updated_at": "2026-11-29T09:17:00+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -329,9 +329,9 @@
     {
       "id": "T50",
       "title": "水上の走性の強さ `LAND_TAXIS`・`LAND_GO` を比べて決める",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "775a2da208280fadd9287c135943cea40adaf9ba"
     },
     {
       "id": "T51",
