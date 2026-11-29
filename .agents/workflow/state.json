@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-29T12:20:51+09:00",
+  "updated_at": "2026-11-29T13:08:00+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -154,9 +154,9 @@
     {
       "id": "T22",
       "title": "3 年動かして体節数の分布を確かめ、調整する",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "2c9e26c7f034f8700523153214ae4e106c2d227a"
     },
     {
       "id": "T23",
