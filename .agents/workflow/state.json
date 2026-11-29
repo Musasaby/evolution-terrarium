@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-landing",
-  "updated_at": "2026-11-29T09:28:22+09:00",
+  "updated_at": "2026-11-29T09:33:44+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -343,9 +343,9 @@
     {
       "id": "T52",
       "title": "上陸の走性と溺死の結果を計画の記録に足す",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "009cbf73d3ed48a28978408a1dfe6ba03441ea64"
     }
   ]
 }
