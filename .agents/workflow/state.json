@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-29T12:07:05+09:00",
+  "updated_at": "2026-11-29T12:17:09+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -140,9 +140,9 @@
     {
       "id": "T20",
       "title": "水の抵抗を体節の向きで変える",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "863fc49774adf4af72b78f0142243f1c2c31ecf5"
     },
     {
       "id": "T21",
