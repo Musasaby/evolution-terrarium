@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-29T12:17:09+09:00",
+  "updated_at": "2026-11-29T12:20:51+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -147,9 +147,9 @@
     {
       "id": "T21",
       "title": "体節を増やしたときの人為的な不利を減らす",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "0455180a31d0cdeb7ee80c0e7f66b916a170486b"
     },
     {
       "id": "T22",
