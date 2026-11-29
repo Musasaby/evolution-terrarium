@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui-next",
-  "updated_at": "2026-11-29T06:15:48+09:00",
+  "branch": "develop/environment-ui-landing",
+  "updated_at": "2026-11-29T09:33:44+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -318,6 +318,34 @@
       "status": "done",
       "retries": 1,
       "commit": "4c609a366216de41f62e16ec89097f3d1d2524f1"
+    },
+    {
+      "id": "T49",
+      "title": "水上で陸の方へ曲がる生まれつきの走性を足す",
+      "status": "done",
+      "retries": 0,
+      "commit": "6f9d5c3358cde3baf8b08e3063378ecf658052f8"
+    },
+    {
+      "id": "T50",
+      "title": "水上の走性の強さ `LAND_TAXIS`・`LAND_GO` を比べて決める",
+      "status": "done",
+      "retries": 0,
+      "commit": "775a2da208280fadd9287c135943cea40adaf9ba"
+    },
+    {
+      "id": "T51",
+      "title": "水中に長くいると溺れる規則を足す",
+      "status": "done",
+      "retries": 0,
+      "commit": "a0a1dbbc98abe88c6789f7927b5d5ed51d3dad97"
+    },
+    {
+      "id": "T52",
+      "title": "上陸の走性と溺死の結果を計画の記録に足す",
+      "status": "done",
+      "retries": 1,
+      "commit": "009cbf73d3ed48a28978408a1dfe6ba03441ea64"
     }
   ]
 }
