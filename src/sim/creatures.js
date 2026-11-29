@@ -223,7 +223,7 @@ export function updateCreatures(sim, dt) {
     think(c, dt);
     const move = driveMotors(c);
     // エネルギー消費（耐温幅 tTol が広い個体ほど、基礎代謝が上乗せされる）
-    let base = (0.1 + 0.65 * c.vol + 0.055 * c.nParts + 0.03 * c.joints.length) * (1 + CFG.TTOL_COST * c.tTol);
+    let base = (0.1 + 0.65 * c.vol + 0.03 * c.nParts + 0.015 * c.joints.length) * (1 + CFG.TTOL_COST * c.tTol);
     const mv = move * 0.0006;
     let clim = 0;
     const pos = c.pos[0];
