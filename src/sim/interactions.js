@@ -46,7 +46,9 @@ function graze(sim, dt) {
     if (dmg <= 0) continue;
     p.energy -= dmg;
     if (p.energy <= floor + 0.01) p.dormant = sim.t + sim.rng.range(...CFG.RECOVER);
-    const gain = dmg * 0.85 * CFG.FOOD_GAIN * cr.eff.soft;
+    // 浮草は水棲度の高い個体ほど多く得られる
+    const floatK = p.sp?.float ? CFG.FLOAT_FEED_MIN + (1 - CFG.FLOAT_FEED_MIN) * (cr.aqua ?? 0) : 1;
+    const gain = dmg * 0.85 * CFG.FOOD_GAIN * cr.eff.soft * floatK;
     feed(cr, gain);
     sim.feedStats.graze += gain;
   }

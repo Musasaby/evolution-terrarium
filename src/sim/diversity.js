@@ -39,14 +39,16 @@ export function computeDiversity(sim) {
     dietCounts.set(cls, (dietCounts.get(cls) || 0) + 1);
   }
   const volArr = new Array(n), partsArr = new Array(n), dietArr = new Array(n), toptArr = new Array(n);
+  const tTolArr = new Array(n), aquaArr = new Array(n);
   for (let i = 0; i < n; i++) {
     const c = live[i];
     volArr[i] = c.vol; partsArr[i] = c.nParts;
     dietArr[i] = c.genome.diet ?? 0.25; toptArr[i] = c.topt;
+    tTolArr[i] = c.tTol; aquaArr[i] = c.aqua ?? 0;
   }
   const traitSd = {
     vol: sd(volArr), parts: sd(partsArr), diet: sd(dietArr), topt: sd(toptArr),
-    tTol: 0, aqua: 0, // tTol / aqua はまだ実装されていないトレイト
+    tTol: sd(tTolArr), aqua: sd(aquaArr),
   };
   return {
     living: n,

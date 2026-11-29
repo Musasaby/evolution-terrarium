@@ -12,6 +12,9 @@
 // ・水位の変化による切り替わり: 個体が動かず、水面の上下だけで状態が変わった回数
 // ・水中で死亡: 死亡を観測した時点の状態が水中だった個体
 // ・転落: 死亡の原因（c.cause）が「転落」の個体
+// ・溺死: 死亡の原因（c.cause）が「溺死」の個体（溺れる規則が無い今は 0）
+// ・上陸までの時間: 入水してから上陸するまでの秒数（sim.t の差）。50・70・90 パーセンタイル。
+//         最初のサンプルで水中だった個体は入水の時刻が無いので数えない
 // ・標高の帯: 湖面（sim.climate.baseWater）から最高点までの高さの上位 40% の帯
 //             帯の下限 = baseWater + 0.6 * (最高点 - baseWater)。個体の足元の地面がこの帯以上なら帯の個体
 // ・速さ: 10 秒以上たどれた個体の水平移動距離 / 経過時間。10・50・90 パーセンタイル
@@ -62,8 +65,9 @@ async function runSeed(steps, seed, settings) {
   let top = -Infinity;
   for (const h of sim.H) top = Math.max(top, h);
   const band = base + 0.6 * (top - base); // 標高の上位 40% の帯の下限
-  const st = new Map(); // 個体 id → { state, x, z, y, dist, t0, t1, wetN, n, aqua, done }
-  let entries = 0, exits = 0, levelSwitches = 0, wetDeaths = 0, falls = 0;
+  const st = new Map(); // 個体 id → { state, x, z, y, dist, t0, t1, wetN, n, aqua, done, wetAt }
+  let entries = 0, exits = 0, levelSwitches = 0, wetDeaths = 0, falls = 0, drowns = 0;
+  const landTimes = []; // 入水から上陸までの秒数
   let maxGround = -Infinity, highSum = 0, highMin = Infinity, samples = 0;
   for (let s = 1; s <= steps; s++) {
     sim.step();
@@ -74,7 +78,7 @@ async function runSeed(steps, seed, settings) {
       if (!c.alive) continue;
       const p = c.pos[0], e = st.get(c.id);
       if (c.dead) {
-        if (e && !e.done) { e.done = true; if (e.state === 'wet') wetDeaths++; if (c.cause === '転落') falls++; }
+        if (e && !e.done) { e.done = true; if (e.state === 'wet') wetDeaths++; if (c.cause === '転落') falls++; if (c.cause === '溺死') drowns++; }
         continue;
       }
       const g = sim.heightAt(p.x, p.z);
@@ -86,8 +90,11 @@ async function runSeed(steps, seed, settings) {
         if (next !== e.state) {
           // 前回の位置を今の水面で判定し直す。同じ状態になるなら水位の変化による切り替わり
           if (classify(sim.heightAt(e.x, e.z), e.y, wl) === next) levelSwitches++;
-          else if (next === 'wet') entries++;
-          else exits++;
+          else if (next === 'wet') { entries++; e.wetAt = sim.t; }
+          else {
+            exits++;
+            if (e.wetAt !== undefined) { landTimes.push(sim.t - e.wetAt); e.wetAt = undefined; }
+          }
           e.state = next;
         }
         e.dist += Math.hypot(p.x - e.x, p.z - e.z);
@@ -124,7 +131,8 @@ async function runSeed(steps, seed, settings) {
 
   return {
     seed, steps, base, top, band,
-    entries, exits, levelSwitches, wetDeaths, falls,
+    entries, exits, levelSwitches, wetDeaths, falls, drowns,
+    landTimes,
     maxGround: Number.isFinite(maxGround) ? maxGround : 0,
     highAvg: samples ? highSum / samples : 0,
     highMin: Number.isFinite(highMin) ? highMin : 0,
@@ -139,11 +147,15 @@ async function runSeed(steps, seed, settings) {
 
 function fmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 function fmt2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
+function fmtLandTimes(xs) {
+  return `上陸までの時間 秒(50 / 70 / 90 %): ${fmt1(pct(xs, 0.5))} / ${fmt1(pct(xs, 0.7))} / ${fmt1(pct(xs, 0.9))}(${xs.length} 回)`;
+}
 
 function printSeed(r) {
   const rate = r.entries ? (r.exits / r.entries) * 100 : 0;
   console.log(`seed ${r.seed} / ${r.steps} ステップ`);
-  console.log(`  水: 入水 ${r.entries}・上陸 ${r.exits}（上陸の割合 ${fmt1(rate)}%）・水位の変化による切り替わり ${r.levelSwitches}・水中で死亡 ${r.wetDeaths}・転落 ${r.falls}`);
+  console.log(`  水: 入水 ${r.entries}・上陸 ${r.exits}（上陸の割合 ${fmt1(rate)}%）・水位の変化による切り替わり ${r.levelSwitches}・水中で死亡 ${r.wetDeaths}・転落 ${r.falls}・溺死 ${r.drowns}`);
+  console.log(`  ${fmtLandTimes(r.landTimes)}`);
   console.log(`  標高: 最高点 ${fmt1(r.top)} m・帯の下限 ${fmt1(r.band)} m・個体がいた最も高い地面 ${fmt1(r.maxGround)} m・帯の個体（1 時点の平均 ${fmt1(r.highAvg)}・最小 ${r.highMin}）`);
   console.log(`  速さ m/秒（10 / 50 / 90 %）: ${fmt2(r.speed.p10)} / ${fmt2(r.speed.p50)} / ${fmt2(r.speed.p90)}`);
   console.log(`  水中の時間 ${fmt1(r.wetFrac * 100)}%・水中に長くいた個体の水棲度 ${fmt2(r.aquaWet)}（全体 ${fmt2(r.aquaAll)}）`);
@@ -156,8 +168,11 @@ function printTotal(results) {
   const exits = results.reduce((a, r) => a + r.exits, 0);
   const wetDeaths = results.reduce((a, r) => a + r.wetDeaths, 0);
   const falls = results.reduce((a, r) => a + r.falls, 0);
+  const drowns = results.reduce((a, r) => a + r.drowns, 0);
+  const landTimes = results.flatMap((r) => r.landTimes);
   const rate = entries ? (exits / entries) * 100 : 0;
-  console.log(`合計: 入水 ${entries}・上陸 ${exits}（上陸の割合 ${fmt1(rate)}%）・水中で死亡 ${wetDeaths}・転落 ${falls}`);
+  console.log(`合計: 入水 ${entries}・上陸 ${exits}（上陸の割合 ${fmt1(rate)}%）・水中で死亡 ${wetDeaths}・転落 ${falls}・溺死 ${drowns}`);
+  console.log(`  ${fmtLandTimes(landTimes)}`);
 }
 
 async function runWorker(steps, seed, settingsText) {
