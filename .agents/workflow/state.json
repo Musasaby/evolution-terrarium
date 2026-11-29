@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui-landing",
-  "updated_at": "2026-11-29T09:33:44+09:00",
-  "group": "lakeplants",
+  "branch": "develop/environment-ui-segments",
+  "updated_at": "2026-11-29T12:07:05+09:00",
+  "group": "segments",
   "tasks": [
     {
       "id": "T1",
