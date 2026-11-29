@@ -29,7 +29,7 @@ export function makeCreatureState(sim, genome, opts) {
     hidden: new Float32Array(NH), out: new Float32Array(NO), inp: new Float32Array(NI),
     angles: new Float32Array(MAXJ),
     lastMate: sim.t, hurt: 0, ate: 0, sense: null, mutations: opts.mutations || [],
-    eff: dietEfficiency(genome), topt: genome.topt ?? 17, tTol: genome.tTol ?? CFG.COMFORT, aqua: genome.aqua ?? 0, crowd: 0,
+    eff: dietEfficiency(genome), topt: genome.topt ?? 17, tTol: genome.tTol ?? CFG.COMFORT, aqua: genome.aqua ?? 0, crowd: 0, wetFor: 0,
     cost: { base: 0, move: 0, climate: 0, water: 0, crowd: 0 },
   };
 }
@@ -249,6 +249,10 @@ export function updateCreatures(sim, dt) {
     c.cost.base = base; c.cost.move = mv; c.cost.climate = clim; c.cost.water = wet; c.cost.crowd = crowd;
     c.energy -= (base + mv + clim + wet + crowd) * dt;
     if (c.energy <= 0) { kill(sim, c, plague ? '疫病' : '飢餓'); continue; }
+    // 体の中心（根の体節）が水域の上で水面 +0.3 m より下にいる間、息を使う。水棲度が高いほど長く持つ
+    const under = sim.isWater(pos.x, pos.z) && pos.y < wl + 0.3;
+    c.wetFor = under ? c.wetFor + dt : 0;
+    if (c.wetFor > CFG.BREATH * (1 + CFG.BREATH_AQUA * c.aqua)) { kill(sim, c, '溺死'); continue; }
     if (pos.y < -20) { kill(sim, c, '転落'); continue; }
     if (c.age > 600 + c.vol * 400) { kill(sim, c, '寿命'); continue; }
   }
