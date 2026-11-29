@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-landing",
-  "updated_at": "2026-11-29T09:17:00+09:00",
+  "updated_at": "2026-11-29T09:28:22+09:00",
   "group": "lakeplants",
   "tasks": [
     {
@@ -336,9 +336,9 @@
     {
       "id": "T51",
       "title": "水中に長くいると溺れる規則を足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "a0a1dbbc98abe88c6789f7927b5d5ed51d3dad97"
     },
     {
       "id": "T52",
