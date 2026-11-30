@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-30T13:33:53+09:00",
+  "updated_at": "2026-11-30T13:45:58+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -350,9 +350,9 @@
     {
       "id": "T53",
       "title": "水の力を力積ではなく力でかける",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "9a41d92d66842bbbb876ae6448939280c98cf8cc"
     },
     {
       "id": "T54",
