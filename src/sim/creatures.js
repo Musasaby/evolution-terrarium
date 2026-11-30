@@ -214,7 +214,7 @@ export function updateCreatures(sim, dt) {
   for (let ci = 0; ci < sim.creatures.length; ci++) {
     const c = sim.creatures[ci];
     if (!c.alive) continue;
-    if (c.dead) { decayCorpse(sim, c, dt); continue; }
+    if (c.dead) { for (const b of c.bodies) b.resetForces(false); decayCorpse(sim, c, dt); continue; }
     c.age += dt;
     if (c.hurt > 0) c.hurt -= dt;
     if (c.ate > 0) c.ate -= dt;
@@ -223,7 +223,7 @@ export function updateCreatures(sim, dt) {
     think(c, dt);
     const move = driveMotors(c);
     // エネルギー消費（耐温幅 tTol が広い個体ほど、基礎代謝が上乗せされる）
-    let base = (0.1 + 0.65 * c.vol + 0.055 * c.nParts + 0.03 * c.joints.length) * (1 + CFG.TTOL_COST * c.tTol);
+    let base = (0.1 + 0.65 * c.vol + 0.03 * c.nParts + 0.015 * c.joints.length) * (1 + CFG.TTOL_COST * c.tTol);
     const mv = move * 0.0006;
     let clim = 0;
     const pos = c.pos[0];
@@ -233,14 +233,10 @@ export function updateCreatures(sim, dt) {
     else if (lt > hi) clim = (lt - hi) * 0.12 * c.vol;
     // 水棲適応 aqua：浸かった部分の水中の費用と減衰が下がり（最大 AQUA_WATER_CUT 減）、
     // 陸に上がっている部分では基礎代謝が増える
-    let wet = 0, sub = 0;
-    sub = applyWater(c, wl, dt);
+    let wet = 0;
     const wetK = 1 - CFG.AQUA_WATER_CUT * c.aqua;
-    if (sub) {
-      wet = (CFG.WATER_COST + CFG.WATER_COST_VOL * c.vol) * sub / c.bodies.length * wetK;
-      for (let i = 0; i < c.bodies.length; i++) c.bodies[i].setLinearDamping(c.pos[i].y < wl ? CFG.WATER_DAMPING * wetK : 0.1);
-    } else if (c.wasWet) for (const b of c.bodies) b.setLinearDamping(0.1);
-    c.wasWet = sub > 0;
+    const sub = applyWater(c, wl, wetK);
+    if (sub) wet = (CFG.WATER_COST + CFG.WATER_COST_VOL * c.vol) * sub / c.bodies.length * wetK;
     base *= 1 + CFG.AQUA_LAND_COST * c.aqua * (1 - sub / c.bodies.length);
     // 同種の密集（縄張り争い・資源の取り合い）と疫病による消耗
     const sp = c.species, plague = sp && sp.plagueUntil > sim.t;

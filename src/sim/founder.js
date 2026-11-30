@@ -15,10 +15,10 @@ function trialWorld(R, half) {
 }
 // 試走用の個体（ID は消費しない）
 // yaw は関数で受け取る（乱数を引く順番を「個体の雛形 → 向き」に保つため）
-function trialCreature(sim, w, genome, yaw) {
+function trialCreature(sim, w, genome, yaw, lift = 0, group = null) {
   const c = makeCreatureState(sim, genome, {});
   sim.nextCreatureId--;
-  Object.assign(c, buildBody(sim.R, w, genome, 0, 0, () => 0, yaw()));
+  Object.assign(c, buildBody(sim.R, w, genome, 0, 0, () => 0, yaw(), lift, group));
   return c;
 }
 function tick(c, w) {
@@ -28,6 +28,39 @@ function tick(c, w) {
   driveMotors(c);
   w.step();
   clampVel(c);
+}
+
+// 底のない静水(水面 y = 0)での試走。落ち着くまで 2 秒待ち、その後 secs 秒の重心の水平移動 / 秒を返す
+// still: 関節を動かさない(漂流を測る)。wetK: applyWater に渡す倍率
+export function trialSwim(sim, genome, secs = 6, { still = false, wetK = 1 } = {}) {
+  const w = new sim.R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = CFG.DT;
+  const c = trialCreature(sim, w, genome, () => 0, 0, 1);   // group 1: 自分の体節どうしをぶつけない(本番と同じ)
+  c.masses = c.bodies.map((b) => b.mass());
+  c.energy = c.maxE * 0.6;
+  c.sense = { ps: 0, pc: 1, pp: 0.5, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 1, slope: 0, temp: 0, up: 1, ls: 0, lc: 0 };
+  const centroid = () => {
+    let x = 0, z = 0, m = 0;
+    for (let i = 0; i < c.bodies.length; i++) {
+      const p = c.bodies[i].translation(), wgt = c.masses[i];
+      x += p.x * wgt; z += p.z * wgt; m += wgt;
+    }
+    return m > 0 ? { x: x / m, z: z / m } : { x: 0, z: 0 };
+  };
+  const settle = Math.round(2 / CFG.DT);
+  const n = Math.round(secs / CFG.DT);
+  let p0 = null;
+  for (let i = 0; i < settle + n; i++) {
+    readPose(c);
+    if (i === settle) p0 = centroid();
+    if (!still) { readJointAngles(c); think(c, CFG.DT); driveMotors(c); }
+    applyWater(c, 0, wetK);
+    w.step();
+    clampVel(c);
+  }
+  const p1 = centroid();
+  const d = p0 ? Math.hypot(p1.x - p0.x, p1.z - p0.z) / secs : 0;
+  w.free();
+  return isFinite(d) ? d : 0;
 }
 
 // 平地での試走距離
@@ -86,7 +119,7 @@ export function trialClimb(sim, genome, secs = 4) {
       s.ps = fx * uz - fz * ux; s.pc = fx * ux + fz * uz; s.pp = Math.max(0.05, 1 - l / CFG.SENSE_R);
       s.up = qRot(q, { x: 0, y: 0, z: 1 }).y;
     }
-    applyWater(c, TRIAL_WL, CFG.DT);
+    applyWater(c, TRIAL_WL);
     tick(c, w);
     const x = c.bodies[0].translation().x;
     if (isFinite(x)) best = Math.max(best, rampH(x));
@@ -131,11 +164,11 @@ export function trialSteer(sim, genome, phases = 4, secs = 3.5) {
 }
 
 // 祖先は「平地をどれだけ進めるか」で短い事前進化をさせて用意する
-export function evolvedFounder(sim, pop = 10, gens = 4) {
+export function evolvedFounder(sim, pop = CFG.FOUNDER_POP, gens = CFG.FOUNDER_GENS) {
   const rng = sim.rng;
   // 体の大きさあたりの前進距離で評価する
   const CLIMB_W = 1;
-  const score = (g) => trialDistance(sim, g, 4) / (0.6 + Math.sqrt(genomeStats(g).vol)) + CLIMB_W * trialClimb(sim, g, 4);
+  const score = (g) => trialDistance(sim, g, 4) / (0.6 + Math.sqrt(genomeStats(g).vol)) + CLIMB_W * trialClimb(sim, g, 4) + CFG.SWIM_W * trialSwim(sim, g, 6);
   let cands = [];
   for (let i = 0; i < pop; i++) { const g = randomGenome(rng); cands.push({ g, f: score(g) }); }
   for (let gen = 1; gen < gens; gen++) {

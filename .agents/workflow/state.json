@@ -1,8 +1,8 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
-  "branch": "develop/environment-ui-landing",
-  "updated_at": "2026-11-29T09:33:44+09:00",
-  "group": "lakeplants",
+  "branch": "develop/environment-ui-segments",
+  "updated_at": "2026-11-30T15:48:41+09:00",
+  "group": "segments",
   "tasks": [
     {
       "id": "T1",
@@ -140,30 +140,30 @@
     {
       "id": "T20",
       "title": "水の抵抗を体節の向きで変える",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "863fc49774adf4af72b78f0142243f1c2c31ecf5"
     },
     {
       "id": "T21",
       "title": "体節を増やしたときの人為的な不利を減らす",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "0455180a31d0cdeb7ee80c0e7f66b916a170486b"
     },
     {
       "id": "T22",
       "title": "3 年動かして体節数の分布を確かめ、調整する",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "2c9e26c7f034f8700523153214ae4e106c2d227a"
     },
     {
       "id": "T23",
       "title": "#38 の結果を計画の記録に書く",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 2,
+      "commit": "aa396b6f3208a3745c3f0e2523727cd40eb58bd3"
     },
     {
       "id": "T24",
@@ -346,6 +346,69 @@
       "status": "done",
       "retries": 1,
       "commit": "009cbf73d3ed48a28978408a1dfe6ba03441ea64"
+    },
+    {
+      "id": "T53",
+      "title": "水の力を力積ではなく力でかける",
+      "status": "done",
+      "retries": 0,
+      "commit": "9a41d92d66842bbbb876ae6448939280c98cf8cc"
+    },
+    {
+      "id": "T54",
+      "title": "泳ぐ速さを測る試走 trialSwim と道具 swim-check を足す",
+      "status": "done",
+      "retries": 0,
+      "commit": "f18997cccda8acfe1cfc81575c57c06a467e488a"
+    },
+    {
+      "id": "T55",
+      "title": "祖先の選び方に泳ぎを足し、横の抵抗を比べて決める",
+      "status": "done",
+      "retries": 0,
+      "commit": "cae807c0a6e269b3e4282c1077386aa14ec8162e"
+    },
+    {
+      "id": "T56",
+      "title": "3 年動かして測り直し、#38 の記録を直す",
+      "status": "done",
+      "retries": 1,
+      "commit": "1fe75a3b94ab903c010baf10d0f0649813717709"
+    },
+    {
+      "id": "T57",
+      "title": "隆起と沈降をつり合わせ、地形を元の形へゆっくり戻す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T58",
+      "title": "移住した個体を、交配できる生きた個体のいる種に入れる",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T59",
+      "title": "統計の記録の間引きを、全期間で均等にする",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T60",
+      "title": "長く動かしたときの選択の効き方を測る道具 longrun-check を足す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T61",
+      "title": "10 年動かして結果を記録し、次のサイクルの判断材料をまとめる",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
     }
   ]
 }

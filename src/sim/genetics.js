@@ -225,7 +225,6 @@ export function dietName(g) {
 }
 // 雑種の生存力（0〜1）。系統が離れるほど、別々に生じた遺伝子どうしが噛み合わなくなる（ドブジャンスキー＝マラー不和合）
 export function compatibility(a, b) {
-  if (Math.abs(a.parts.length - b.parts.length) >= 2) return 0; // 体節数が大きく違うと染色体が対合できない
   const d = geneDistance(a, b);
   return Math.exp(-((d / 0.55) ** 4));
 }
@@ -236,7 +235,7 @@ export function recognizes(chooser, other) {
   const va = chooser._vol ?? (chooser._vol = genomeStats(chooser).vol), vb = other._vol ?? (other._vol = genomeStats(other).vol);
   const ds = Math.abs(Math.log((va + 0.02) / (vb + 0.02)));
   const dn = Math.abs(chooser.parts.length - other.parts.length);
-  return Math.exp(-((dh / (0.04 + 0.3 * k)) ** 2) - ((ds / (0.15 + 0.6 * k)) ** 2) - dn * (0.3 + 1.5 * chooser.pick));
+  return Math.exp(-((dh / (0.04 + 0.3 * k)) ** 2) - ((ds / (0.15 + 0.6 * k)) ** 2) - dn * (0.15 + 0.75 * chooser.pick));
 }
 // 体節はカプセル（両端が半球の円柱）。端から端までの長さが len、半径が r。
 // len < 2r のときは半径 r の球になる（胴の部分がなくなる）
