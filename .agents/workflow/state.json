@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-30T14:03:55+09:00",
+  "updated_at": "2026-11-30T14:59:32+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -364,9 +364,9 @@
     {
       "id": "T55",
       "title": "祖先の選び方に泳ぎを足し、横の抵抗を比べて決める",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "cae807c0a6e269b3e4282c1077386aa14ec8162e"
     },
     {
       "id": "T56",
