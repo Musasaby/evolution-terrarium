@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-30T14:59:32+09:00",
+  "updated_at": "2026-11-30T15:48:41+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -371,9 +371,9 @@
     {
       "id": "T56",
       "title": "3 年動かして測り直し、#38 の記録を直す",
-      "status": "pending",
-      "retries": 0,
-      "commit": null
+      "status": "done",
+      "retries": 1,
+      "commit": "1fe75a3b94ab903c010baf10d0f0649813717709"
     },
     {
       "id": "T57",
