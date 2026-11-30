@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-30T13:45:58+09:00",
+  "updated_at": "2026-11-30T14:03:55+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -357,9 +357,9 @@
     {
       "id": "T54",
       "title": "泳ぐ速さを測る試走 trialSwim と道具 swim-check を足す",
-      "status": "pending",
+      "status": "done",
       "retries": 0,
-      "commit": null
+      "commit": "f18997cccda8acfe1cfc81575c57c06a467e488a"
     },
     {
       "id": "T55",
