@@ -1,7 +1,7 @@
 {
   "source": "docs/plans/environment-ui-plan.html",
   "branch": "develop/environment-ui-segments",
-  "updated_at": "2026-11-29T13:18:18+09:00",
+  "updated_at": "2026-11-30T13:33:53+09:00",
   "group": "segments",
   "tasks": [
     {
@@ -346,6 +346,69 @@
       "status": "done",
       "retries": 1,
       "commit": "009cbf73d3ed48a28978408a1dfe6ba03441ea64"
+    },
+    {
+      "id": "T53",
+      "title": "水の力を力積ではなく力でかける",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T54",
+      "title": "泳ぐ速さを測る試走 trialSwim と道具 swim-check を足す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T55",
+      "title": "祖先の選び方に泳ぎを足し、横の抵抗を比べて決める",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T56",
+      "title": "3 年動かして測り直し、#38 の記録を直す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T57",
+      "title": "隆起と沈降をつり合わせ、地形を元の形へゆっくり戻す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T58",
+      "title": "移住した個体を、交配できる生きた個体のいる種に入れる",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T59",
+      "title": "統計の記録の間引きを、全期間で均等にする",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T60",
+      "title": "長く動かしたときの選択の効き方を測る道具 longrun-check を足す",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
+    },
+    {
+      "id": "T61",
+      "title": "10 年動かして結果を記録し、次のサイクルの判断材料をまとめる",
+      "status": "pending",
+      "retries": 0,
+      "commit": null
     }
   ]
 }

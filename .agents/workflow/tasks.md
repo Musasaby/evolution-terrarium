@@ -11,6 +11,8 @@
 - R8: 系統樹で種を選ぶと、その種の特徴が図で出る。体の形・食性・適温・水棲度・個体数の推移・誕生と絶滅の時期が出て、その種の個体を 1 体選べる(#36)
 - R9: 文章での説明を減らし、アイコン・図・レイアウトで見せる。ヘッダーの年・季節・気温・湖面・天候を図にし、ボタンをアイコンにする。ヘッダーと統計タブで重なる値は統計タブの数値カードにまとめる(#37)
 - R10: 長く動かしてもグラフの直近の変化が読める。表示の範囲を「直近 1 年・直近 5 年・全期間」で切り替えられる(#37)
+- R11: 数百年動かしても、湖と山が残る。湖が無くなると R2・R5 が成り立たず、R6 の泳ぎの得も無くなるため(#34・#12・#38)
+- R12: 移住した個体が、島にいる交配できる種に入る。交配できるのに別の種として数えられる種を減らす(#39・#36)
 
 ## 前提・解釈
 - 計画書の 8 段(sim の 5 段と UI の 3 段)をすべて入れ、段ごとにグループにする。グループの順は計画書の実施順(sim: #39 → #34 → #35 → #12 → #38、UI: #37 前半 → #36 → #37 後半)。グループごとに PR を作る(利用者に確認済み)
@@ -28,6 +30,12 @@
 - 湖と山の計測の道具 `tools/environment-check.mjs` は計画時には無い。T4 で作り、T4 の完了報告に今の振る舞いでの値(基準)を書く。後のタスクはその報告を読んで比べる
 - 描画・UI の変更はブラウザでの確認が要る(`npm run serve` → http://localhost:8000)。子エージェントではブラウザを確かめられないので、各 UI グループの PR を作る前に、親が利用者に確認を依頼するか、確かめられなかった旨を報告する。島が 1 つの世界にするには、開発者ツールで `localStorage` の `evolution-terrarium:world` の `settings.islands` を 1 にして再読み込みする
 - 絵文字は使わない。アイコンは SVG を自分で描き、外部のアイコン集は読み込まない(ビルド不要の静的サイトのまま)
+- ブラウザで 280 年余り動かした世界(シード 370983017・4 島・一辺 80 m・湖 4 個・湖の大きさ 1.4)を調べて、計画を見直した。分かったことは次のとおり。このため、3 年の計測だけでは長期の良し悪しを判定しない
+  - 4 島とも湖が無い(最低標高 4.6〜8.7 m。水面の上限は 4.0 m)。浮草は 0。原因は `terrain.js` の隆起が沈降の 3 倍起きることで、地形だけを 300 年動かすと、6 例すべてで 300 年には水面下が 0% になる(3 年では 12.8〜15.0%)。水が無いのに水棲度の中央値は 0.78
+  - 4 島とも遺伝的にほぼ同じ集団になった(体節数は中央値 4、水棲度の標準偏差は約 0.02)。島ごとの実効種数 2〜8 は、交配できるのに種が分かれて数えられた分を含む。島 4 では別の種どうしの組の 55% が交配できる。親の無い種が島ごとに 230〜256 ある(最初の群れは 14)
+  - 個体数は島の上限(89)のすぐ下に張り付く。個体は塊になり(半径 6 m に中央値 17〜33 体)、約 40 秒間の正味の移動は中央値 0.04〜0.05 m/秒。同じ間の道のりなら 0.28〜0.39 m/秒なので、動いてはいるがその場に留まる
+  - 一辺 80 m の島 1 つを Node で 8 年動かすと、3 シードとも、個体数が上限 − 8 を超え、エネルギーの中央値が 0.9 以上で、死因の多くが寿命になる年があった。その間は採食の上手さに選択がほとんどかからない。3 年の体節数の平均は 3.2・4.1・5.9 とシードで大きく違い、種が絞られる過程の偶然が効く。R6 の判定に 3 年・2 シードの中央値だけを使うのは弱い
+  - 統計の記録は間引きの偏りで、最初の点の次が 138 年になる。グラフと系統樹の目盛は 5 年刻みで重なる
 
 ## 計測の基準
 - `node tools/lake-shape-check.mjs 1,2,20261007`(約 30 秒):
@@ -47,6 +55,7 @@
 - R3 の「標高の上位 40% の帯に、どの時点でも一定数の個体がいる」: 設定値の調整では帯の個体が 0 のままで、山の形・帯の定義・登坂の規則の見直しが要るため対象外。#43 に切り出した(充足確認で合意)
 - R4 の seed 1 の速さの中央値(0.42 m/秒で目安 0.5 に届かない)と、T13 の seed 1 の実効種数(多様性の基準の 8 割に 0.76 届かない): 利用者が画面で積極的に動き回ることを確かめたため、この値のまま進める(充足確認で合意)
 - R2 の「上陸が入水の 3 割以上」: T49〜T51 の後も合計の上陸の割合は 12.9%(seed 1 が 30.0%・seed 2 が 0.8%)で届かないが、転落の死は 0 のため、この値のまま PR を作る(充足確認で合意)
+- 選択圧そのものの見直し(個体数の上限に張り付き、死因の多くが寿命になる状態を変えること)。今のサイクルでは規則も設定値も変えず、T60 で測る道具を作り、T61 の計測を見てから次のサイクルで決める(利用者の回答)。R4・R6 の長期の達成も次のサイクルに持ち越し、今のサイクルの完了の条件にしない。届かなくても、派生タスクや値の調整を足さずに T61 の記録に書いて先へ進む
 
 <!-- グループ migrate: #39 少数の種を移住させない -->
 
@@ -594,6 +603,116 @@
   - [ ] `docs/plans/environment-ui.md` に `## #38` で始まる見出しがあり、体節数の分布の前後の表がある
 - **依存**: T19, T22
 
+<!-- グループ longrun: 数百年動かしても湖・種・記録が崩れないようにする -->
+
+## T57: 隆起と沈降をつり合わせ、地形を元の形へゆっくり戻す
+- **目的**: 湖が無くならないようにする。隆起と沈降の起きる割合を同じにし、高さの変化を 10 年の時定数で、世界を作ったときの高さへ戻す
+  - `src/sim/terrain.js` の constructor で `this.generate(noise);` の後に `this.H0 = this.H.slice();` を足す
+  - `update` の `rng() < 0.75 ? 1 : -1` を `rng() < 0.5 ? 1 : -1` にする(乱数を引く回数は変えない)
+  - `update` の熱的侵食のループの前に `for (let i = 0; i < H.length; i++) D[i] += (this.H0[i] - H[i]) * CFG.TERRAIN_RELAX;` を足す(既存の 1 回 ±0.04 m の制限の中で効く)
+  - `src/sim/config.js` に `TERRAIN_RELAX: 200 / 30 / 300 / 10`(更新 1 回で戻す割合。`SCHEDULE.TERRAIN` × `DT` ÷ `YEAR` ÷ 10 年)を足す
+  - `tools/terrain-check.mjs <年数> <シード,...> [--settings ...]` を足す(既定 300・`1,2`)。生物を作らず `Terrain` と `Climate` だけを進め(気候は 4 ステップ、地形は 200 ステップごと)、0・3・10・30・100・300 年(指定の年数まで)の、高さ 1.2 m 未満の格子の割合と、1 年ごとに調べた割合の最小、最後の最低・最高標高をシードごとに 1 行で出す
+  - `package.json` に `"check:terrain": "node tools/terrain-check.mjs"` を足す
+- **対象**: `src/sim/terrain.js`, `src/sim/config.js`, `tools/terrain-check.mjs`, `package.json`
+- **要件**: R2, R5, R11
+- **参照ファイル**:
+  - `src/sim/terrain.js`(変更対象。constructor と `update`)
+  - `src/sim/config.js`(変更対象)
+  - `package.json`(変更対象。scripts)
+  - `src/sim/sim.js:120-145`(気候と地形を進める間隔)
+  - `tools/settings-arg.mjs`(設定の読み方)
+- **受け入れ基準**:
+  - [ ] `node tools/terrain-check.mjs 300 1,2,3` と `node tools/terrain-check.mjs 300 1,2,3,4 --settings '{"size":80}'` の出力全体を完了報告に書く。7 行すべてで割合の最小が 3% 以上、最後の最高標高が 10 m 以上(計画時の試作では、割合の最小は 4.6〜9.6%)
+  - [ ] `npm run check:sim` が完走する。新しい状態ハッシュを完了報告に書く(ハッシュは変わる)
+  - [ ] `node tools/diversity-check.mjs 9000 1,2` の 1.00 年の個体数と実効種数を報告する。T55 の採った組の 8 割未満なら、その旨を書く(合否は問わない)
+- **依存**: T56
+
+## T58: 移住した個体を、交配できる生きた個体のいる種に入れる
+- **目的**: `IslandHost#immigrate` は、種ができたときの代表ゲノム `sp.rep` とだけ比べて種を決める。`rep` は更新されず、年がたつと今の個体から離れるので、交配できる移民も新しい種になりうる。種分化(`updateSpecies`)と同じく、生きた個体とのつながりで決める
+  - 各種の生きている個体(`isLiving`)のうち、移民と `interfertile` な数を数え、最も多い種に入れる。同数なら個体数の多い種、それも同じなら id の小さい種にする。1 体もいなければ新しい種を作る(`newSpecies` と `originKey` は今のまま)
+  - 生きている個体は `sim.creatures` から 1 回で種ごとにまとめ、移民を 1 体置くたびにその個体も足す。`sim.rng` を新たに引かない
+  - `rep` は変えない(T28 の種のカードで使う)
+- **対象**: `src/sim/island-host.js`
+- **要件**: R1, R7, R12
+- **参照ファイル**:
+  - `src/sim/island-host.js`(変更対象。`immigrate`)
+  - `src/sim/speciation.js`(`interfertile` と `updateSpecies`)
+- **受け入れ基準**:
+  - [ ] `grep -n "sp.rep" src/sim/island-host.js` が何も出さない
+  - [ ] `node tools/archipelago-check.mjs 1600 1 --settings '{"migrateEvery":700}'` の状態ハッシュが、`--workers` を付けたときと `--workers --jitter` を付けたときで同じ。新しいハッシュを報告する
+  - [ ] `node tools/archipelago-check.mjs 600 1 --settings '{"islands":1}'` と `node tools/sim-check.mjs 600 1` の状態ハッシュが同じ
+  - [ ] `node tools/archipelago-diversity.mjs 9000 1` の出力を、変更前と変更後の両方で完了報告に書く
+- **依存**: T57
+
+## T59: 統計の記録の間引きを、全期間で均等にする
+- **目的**: `recordStats` は上限を超えるたびに全体を 1 つおきに捨てるので、古い点ほど多く捨てられる。古い点は一定の間隔で、直近 6 年は全部の点を残し、グラフ(T26)の「1 年」「5 年」「全期間」のどれでも読めるようにする
+  - `src/sim/stats.js` に純粋関数 `thinStats` を足して export する
+    ```js
+    // 直近 recent 秒の点と、通し番号 n が every の倍数の点を残す。max の 3/4 を超えるなら every を倍にする
+    export function thinStats(stats, every, max = MAX_SAMPLES, recent = 6 * CFG.YEAR) {
+      const last = stats[stats.length - 1].t;
+      const pick = (e) => stats.filter((p) => p.t > last - recent || p.n % e === 0);
+      let out = pick(every);
+      while (out.length > max * 0.75 && every < 2 ** 30) { every *= 2; out = pick(every); }
+      return { stats: out, every };
+    }
+    ```
+  - `recordStats` は、点に通し番号 `n: (sim.statsN = (sim.statsN ?? 0) + 1)` を足し、点の数が `MAX_SAMPLES` を超えたら `thinStats(sim.stats, sim.statsEvery ?? 1)` の結果を `sim.stats` と `sim.statsEvery` に入れる。今の 1 つおきの間引きは消す
+  - `src/sim/index.js` から `thinStats` を export する
+- **対象**: `src/sim/stats.js`, `src/sim/index.js`
+- **要件**: R10
+- **参照ファイル**:
+  - `src/sim/stats.js`(変更対象)
+  - `src/sim/index.js`(変更対象。export)
+- **受け入れ基準**:
+  - [ ] `npm run check:sim` の状態ハッシュが、変更前に控えた値と同じ(振る舞いを変えない)
+  - [ ] `node -e "import('./src/sim/index.js').then(m => { let s = [], e = 1; for (let n = 1; n <= 31725; n++) { s.push({ n, t: n * 80 / 30 }); if (s.length > 3000) ({ stats: s, every: e } = m.thinStats(s, e)); } let g = 0; for (let i = 1; i < s.length; i++) g = Math.max(g, s[i].t - s[i - 1].t); console.log(s.length <= 3000, e, (g / 300).toFixed(2), s.filter(p => p.t > s.at(-1).t - 300).length); })"` が `true 32 0.28 113` を出す
+- **依存**: T58
+
+## T60: 長く動かしたときの選択の効き方を測る道具 longrun-check を足す
+- **目的**: 3 年より長い期間で、何が個体を減らしているかを見られるようにする。sim は変えない。`tools/longrun-check.mjs <ステップ数> <シード,...> [--settings ...]`(既定 90000 = 10 年・`1,2,3`)を足し、シードごとに子プロセスで並行に進める。1 年(9000 ステップ)ごとに 1 行で、次を出す
+  - 水面(`sim.climate.baseWater`)より低い格子の割合(年の最後の時点)
+  - 個体数が `sim.geo.maxPop - CFG.MAX_LITTER` を超えていた時点の割合(40 ステップごとに調べる)
+  - 死因ごとの数(`c.cause` の「（」より後は落とす。40 ステップごとに、まだ数えていない死骸を数える)
+  - エネルギーの割合 `energy / maxE` の中央値と、半径 6 m にいるほかの個体(種を問わない)の数の中央値(800 ステップごとの全個体から)
+  - 正味の移動の速さの中央値(900 ステップごとに、30 秒前にも生きていた個体の水平距離 ÷ 30 秒)
+  - 体節数の平均・最大、水棲度の標準偏差、実効種数(年の最後の時点)
+  - 誕生の数(`sim.counters.births` の増分)、交配の条件のうち個体数の上限以外(前回の交配から 8 秒以上・年齢 6 秒以上・エネルギーが `MATE_E` 以上)を満たす個体の割合の平均(40 ステップごと)、餌の種類ごとに得たエネルギー(`sim.feedStats` の `graze`・`browseHigh`・`browseLow`・`meat` の増分)、植物の数(年の最後の時点)。T61 で次のサイクルの候補を比べる材料にする
+  - `package.json` に `"check:longrun": "node tools/longrun-check.mjs"` を足す
+- **対象**: `tools/longrun-check.mjs`, `package.json`
+- **要件**: R4, R6, R11
+- **参照ファイル**:
+  - `tools/environment-check.mjs`(子プロセスの起動・引数の読み方をまねる)
+  - `src/sim/diversity.js:30-75`(`computeDiversity`)
+  - `package.json`(変更対象。scripts)
+- **受け入れ基準**:
+  - [ ] `node tools/longrun-check.mjs 18000 1,2` がシードごとに 2 行を出し、2 回実行した出力が一致する。出力を報告する
+  - [ ] `npm run check:sim` の状態ハッシュが、変更前に控えた値と同じ
+- **依存**: T59
+
+## T61: 10 年動かして結果を記録し、次のサイクルの判断材料をまとめる
+- **目的**: 設定値は動かさずに測り、`docs/plans/environment-ui.md` に `## 長く動かしたとき` の節を足す。次の 4 つを 1 つずつ実行する(重いものは `run_in_background` で実行してよい)
+  - `node tools/longrun-check.mjs 90000 1,2,3 --settings '{"size":80,"lakeCount":4,"lakeSize":1.4}'`
+  - `node tools/terrain-check.mjs 300 1,2,3,4 --settings '{"size":80,"lakeCount":4,"lakeSize":1.4}'`
+  - `node tools/archipelago-diversity.mjs 27000 1`
+  - `npm run check:sim`
+  - 節には、見直しのきっかけになった 280 年の世界の観察(`## 前提・解釈` から写す)、T57〜T59 で変えた規則、上の計測の表、R4・R6・R11・R12 に届いたかと届かない理由(計測から言えることと推測を分ける)を書く。R6 は 1 シードずつ、4 年目から 10 年目までの体節数の平均の推移で書き、種の置き換わりで 1 回増えただけのものを達成としない
+  - 節の中に `### 次のサイクルで決めること` を作り、選択圧の見直しの判断材料を書く。採る案は決めず、規則も設定値も変えない
+    - 張り付きが起きた年: シードごとに、「個体数が上限 − 8 を超えた割合が 0.9 以上」「エネルギーの中央値が 0.9 以上」「死因の半分以上が寿命」をそれぞれ満たした年の数と、3 つとも満たした年の数
+    - T57 で湖が残るようになった後も張り付くか。計画時(T57 より前の規則で 8 年)の観察は `## 前提・解釈` から写し、年数と規則が違うので参考値と書く
+    - 3 つの候補の表: (A) 餌の量を減らす(`FOOD_GAIN`・植物の生え方)、(B) 上限での繁殖の規則を変える(今は上限に近いと誰も繁殖できない)、(C) 密集の規則を変える(今は同種だけを数える)。列は、計測のどの値が根拠になるか・見込める効果・心配な点(個体数が少ない年の絶滅など)・変えるファイル。計測から言えない欄は「不明」と書く
+    - 次のサイクルで試すときの比べ方の案: 長さ・シード・合否に使う値
+- **対象**: `docs/plans/environment-ui.md`
+- **要件**: R4, R6, R11, R12
+- **参照ファイル**:
+  - `docs/plans/environment-ui.md`(変更対象。前の節の書き方に合わせる)
+- **受け入れ基準**:
+  - [ ] 4 つの計測の出力全体を、加工せずに完了報告に書く
+  - [ ] `docs/plans/environment-ui.md` に `## 長く動かしたとき` の節があり、上の内容が書かれている。数値が完了報告と一致する
+  - [ ] その中に `### 次のサイクルで決めること` があり、張り付きが起きた年の表と、候補 (A)〜(C) の表がある。採る案を決めていない
+  - [ ] `git diff --name-only` が `docs/plans/environment-ui.md` だけを出す
+- **依存**: T60
+
 <!-- グループ ui-parts: #37 前半 共通部品とアイコン -->
 
 ## T24: SVG のアイコンを作る
@@ -661,7 +780,7 @@
 - **依存**: なし
 
 ## T26: グラフの表示範囲を切り替え、長い期間は振れ幅の帯で描く
-- **目的**: 長く動かしてもグラフの直近の変化が読めるよう、`src/ui/charts.js` に表示範囲の部品を足し、統計タブに範囲の切り替え(直近 1 年・直近 5 年・全期間。既定は直近 1 年)を置く。系統樹(T30)でも同じ部品を使う。骨格は次のとおり
+- **目的**: 長く動かしてもグラフの直近の変化が読めるよう、`src/ui/charts.js` に表示範囲の部品を足し、統計タブに範囲の切り替え(直近 1 年・直近 5 年・全期間。既定は直近 1 年)を置く。系統樹(T30)でも同じ部品を使う。280 年動かした世界でも目盛の文字が重ならず、T59 で間引いた記録(直近 6 年は全部の点、それより前は一定の間隔)を描けるようにする。骨格は次のとおり
   ```js
   // 表示範囲。years は直近何年を描くか（Infinity は全期間）
   export const RANGES = [{ id: '1y', label: '1 年', years: 1 }, { id: '5y', label: '5 年', years: 5 }, { id: 'all', label: '全期間', years: Infinity }];
@@ -670,8 +789,8 @@
     const r = RANGES.find((x) => x.id === range) ?? RANGES[2];
     return { t0: Math.max(tFirst, tLast - r.years * CFG.YEAR), t1: tLast };
   }
-  // 目盛の間隔（年）。区間の長さ（年）が 1.5 以下なら季節（0.25 年）、8 以下なら 1 年、それより長ければ 5 年
-  export function tickStep(years) { return years <= 1.5 ? 0.25 : years <= 8 ? 1 : 5; }
+  // 目盛の間隔（年）。区間の長さ（年）が 1.5 以下なら季節（0.25 年）、8 以下なら 1 年、それより長ければ目盛が 8 区間以下になる最小の間隔（5・10・20・50・100・200・500 年。足りなければ 1000 年）
+  export function tickStep(years) { return years <= 1.5 ? 0.25 : years <= 8 ? 1 : [5, 10, 20, 50, 100, 200, 500].find((s) => years / s <= 8) ?? 1000; }
   // 区間 [t0, t1] の点を、cols 本の列に分けて { t, min, max, last } にまとめる（純粋関数。点の無い列は飛ばす）
   export function bucketize(points, get, t0, t1, cols) { … }
   // lineChart(cv, stats, series, colors, { range = 'all' } = {})
@@ -689,10 +808,10 @@
   - `index.html:52-60`(変更対象。統計タブの先頭)
   - `src/sim/climate.js:18-21`(季節名の求め方)
 - **受け入れ基準**:
-  - [ ] `node -e "import('./src/ui/charts.js').then(m => console.log(JSON.stringify(m.timeWindow('1y', 0, 3000)), JSON.stringify(m.timeWindow('all', 10, 3000)), m.tickStep(1), m.tickStep(5), m.tickStep(12), m.bucketize([{ t: 0, v: 1 }, { t: 1, v: 3 }, { t: 2, v: 2 }], (p) => p.v, 0, 2, 1).length))"` が `{"t0":2700,"t1":3000} {"t0":10,"t1":3000} 0.25 1 5 1` を出す
+  - [ ] `node -e "import('./src/ui/charts.js').then(m => console.log(JSON.stringify(m.timeWindow('1y', 0, 3000)), JSON.stringify(m.timeWindow('all', 10, 3000)), m.tickStep(1), m.tickStep(5), m.tickStep(12), m.tickStep(282), m.bucketize([{ t: 0, v: 1 }, { t: 1, v: 3 }, { t: 2, v: 2 }], (p) => p.v, 0, 2, 1).length))"` が `{"t0":2700,"t1":3000} {"t0":10,"t1":3000} 0.25 1 5 50 1` を出す
   - [ ] `grep -c 'data-range=' index.html` が `3` を出す
   - [ ] `npm run check:sim` のハッシュが変更前に控えた値と同じ。ブラウザでの見た目は確かめられない旨を報告する
-- **依存**: T25
+- **依存**: T25, T59
 
 <!-- グループ ui-tree: #36 系統樹と種のカード -->
 
@@ -700,12 +819,14 @@
 - **目的**: 種のカード(T31)で使うデータを sim に用意する。振る舞いは変えない(状態ハッシュは変わらない)
   - `src/sim/stats.js` の `recordStats` の最後に、種ごとの個体数の推移を足す
     ```js
-    const HIST_MAX = 120;   // 種ごとの推移の点の上限。超えたら 1 つおきに間引く（最後の点は残る）
+    const HIST_MAX = 120;   // 種ごとの推移の点の上限。超えたら記録の間隔 histEvery を倍にし、1 つおきに捨てる（全期間で均等に残る）
     for (const sp of sim.species.values()) {
       const hn = sp.histN;
       if (sp.extinct !== null && (!hn || hn[hn.length - 1] === 0)) continue;   // 絶滅後は 0 を 1 点足したら止める
-      (sp.histT ??= []).push(sim.t); (sp.histN ??= []).push(sp.extinct === null ? sp.count : 0);
-      if (sp.histT.length > HIST_MAX) { sp.histT = sp.histT.filter((_, i) => i % 2 === 0); sp.histN = sp.histN.filter((_, i) => i % 2 === 0); }
+      sp.histT ??= []; sp.histN ??= []; sp.histEvery ??= 1; sp.histK ??= 0;
+      if (sp.extinct === null && sp.histK++ % sp.histEvery) continue;   // 絶滅の 0 の 1 点は間隔によらず足す
+      sp.histT.push(sim.t); sp.histN.push(sp.extinct === null ? sp.count : 0);
+      if (sp.extinct === null && sp.histT.length > HIST_MAX) { sp.histEvery *= 2; sp.histT = sp.histT.filter((_, i) => i % 2 === 0); sp.histN = sp.histN.filter((_, i) => i % 2 === 0); }
     }
     ```
   - `src/sim/body.js` の `buildBody` の先頭の、体節ごとの姿勢 `tf` を求めるループを `export function restTransforms(genome, yaw = 0)`(戻り値は `[{ q, p }]`。今の `tf` と同じ)に切り出し、`buildBody` はそれを呼ぶ
@@ -719,13 +840,14 @@
   - `tools/state-hash.mjs`(ハッシュに種の中身が入らないことの確認)
 - **受け入れ基準**:
   - [ ] `npm run check:sim` のハッシュが変更前に控えた値と同じ
+  - [ ] 600 ステップ進めた世界で `sim.t` を 80 / 30 ずつ進めながら `recordStats` を 400 回呼び、生きている種の `histT` が 120 点以下で、隣り合う間隔がすべて等しいことを示す(最初の種で、呼ぶ前の点を空にしてから測る。誤差 1e-6 以内)
   - [ ] `node -e` で 600 ステップ進めた世界の、生きている種の 1 つで `histT.length === histN.length` かつ 1 以上で、`restTransforms(sp.rep).length === sp.rep.parts.length` であることを示す
-- **依存**: なし
+- **依存**: T59
 
 ## T28: 選んだ種の詳しい情報を Worker から写しへ届ける
 - **目的**: 種の代表ゲノム `rep` と個体数の推移(T27 の `histT`・`histN`)は大きいので、毎回は送らず、主スレッドが選んでいる種(`speciesId`)の分だけを送る
   - `src/app/island-snapshot.js`:
-    - `speciesData` で `rep` に加えて `histT`・`histN` も外す: `const { rep, histT, histN, ...rest } = sp; return rest;`
+    - `speciesData` で `rep` に加えて推移の 4 つも外す: `const { rep, histT, histN, histEvery, histK, ...rest } = sp; return rest;`
     - `packPanels(sim, sent, selectedId, sections, speciesId = null)`: `out.speciesDetail` を足す。`speciesId` が null でなく、その種があれば `{ id, rep: sp.rep, histT: (sp.histT ?? []).slice(), histN: (sp.histN ?? []).slice() }`、無ければ `null`
   - `src/app/island-worker.js` の `frame` 要求: `packPanels(…, msg.speciesId ?? null)` を渡す。要求の形のコメントに `speciesId` を足す
   - `src/app/sim-mirror.js`: constructor に `this.speciesDetail = null;`。`applyPanels` で `this.speciesDetail = p.speciesDetail ?? null;`
@@ -789,6 +911,7 @@
   - `src/app/main.js:45-55`(変更対象。パネルの登録)
 - **受け入れ基準**:
   - [ ] `node -e "import('./src/ui/tree-layout.js').then(m => { const sp = [{ id: 1, parent: null, born: 0, extinct: 10, peak: 5, total: 9 }, { id: 2, parent: 1, born: 5, extinct: null, count: 3, peak: 3, total: 3 }, { id: 3, parent: 1, born: 6, extinct: 8, peak: 1, total: 1 }]; console.log(m.treeOrder(sp, 'live', 0, 20).map(s => s.id).join(','), m.treeOrder(sp, 'all', 0, 20).map(s => s.id).join(','), [...m.lineageIds(sp, 2)].sort().join(',')); })"` が `1,2 1,2 1,2` を出す
+  - [ ] 種 300 個(うち親の無い種 250 個。誕生と絶滅を 280 年に散らす)の作り物の一覧で、`treeOrder(list, 'all', 直近 5 年の始まり, 今)` が、その 5 年に生きていた種とその祖先だけを返すことを `node -e` で示す
   - [ ] `grep -n "ホバー" index.html src/ui/panels/tree-panel.js` が何も出さない
   - [ ] `npm run check:sim` のハッシュが変更前に控えた値と同じ。ブラウザでの見た目は確かめられない旨を報告する
 - **依存**: T26, T29
@@ -1164,3 +1287,129 @@
   - [ ] `docs/plans/environment-ui.md` の「## #12 湖の植物」の節の末尾に `### 上陸の走性と溺死` の節があり、上の 6 項目が書かれている
   - [ ] 節の中の数値が T48〜T51 の完了報告の値と一致する
 - **依存**: T51
+
+## T53: 水の力を力積ではなく力でかける
+- **グループ**: segments
+- **目的**: 関節を動かさない体が水に浮いているだけで進む不具合を直す。原因は浮力を 1 ステップに 1 回の力積でかけ、重力は物理エンジンが 1 ステップの中で小刻みにかけることにある。静止して浮く体にも下向き約 0.12 m/秒(`g * dt * 3 / 8`)の見かけの速度が残り、向きで強さの違う抵抗がこれを横向きの推進に変える。`## 前提・解釈` の「`addForce` ではなく `applyImpulse`」は、このタスクで取りやめる。決めたことは次のとおり
+  - `src/sim/water.js` の `applyWater` は、全体節について最初に `resetForces(false)` を呼び(前のステップの力を残さないため、浸かっていない体節でも呼ぶ)、浸かっている体節だけに `addForce` をかける。`dt` は要らなくなるので引数から外す
+    ```js
+    export function applyWater(c, wl, wetK = 1) {
+      let sub = 0;
+      for (let i = 0; i < c.bodies.length; i++) {
+        const b = c.bodies[i], P = c.pos[i];
+        b.resetForces(false);
+        if (P.y < wl) sub++;
+        const s = submerged(P.y, c.genome.parts[i].r, wl);
+        if (s <= 0) continue;
+        const m = c.masses[i] * s;
+        // v・a・vp・px/py/pz・kPar/kPerp は今のまま
+        b.addForce({
+          x: -m * (kPar * px + kPerp * (v.x - px)),
+          y: -m * (kPar * py + kPerp * (v.y - py)) + c.masses[i] * G * CFG.BUOYANCY * s,
+          z: -m * (kPar * pz + kPerp * (v.z - pz)),
+        }, true);
+      }
+      return sub;
+    }
+    ```
+  - `src/sim/creatures.js` の `updateCreatures`: 死んだ個体の行を `if (c.dead) { for (const b of c.bodies) b.resetForces(false); decayCorpse(sim, c, dt); continue; }` にする(死ぬ直前の力が残り続けないようにする)
+  - 呼び出し側(`src/sim/creatures.js` と `src/sim/founder.js` の `trialClimb`)から `dt` の引数を外す
+  - `src/sim/config.js` の使われていない `WATER_DAMPING` の行を消す
+- **対象**: `src/sim/water.js`, `src/sim/creatures.js`, `src/sim/founder.js`, `src/sim/config.js`
+- **要件**: R2, R6
+- **参照ファイル**:
+  - `src/sim/water.js`(変更対象。`applyWater`)
+  - `src/sim/creatures.js:211-240`(変更対象。`updateCreatures`)
+  - `src/sim/founder.js:72-105`(変更対象。`trialClimb` の呼び出し)
+  - `src/sim/config.js:40-50`(変更対象。`WATER_DAMPING`)
+- **受け入れ基準**:
+  - [ ] `grep -nE "applyImpulse|WATER_DAMPING" src/sim/water.js src/sim/creatures.js src/sim/founder.js src/sim/config.js` が何も出さない
+  - [ ] `npm run check:sim` が完走する。新しい状態ハッシュを完了報告に書く(規則を直すのでハッシュは変わる)
+  - [ ] `node tools/archipelago-check.mjs 600 1 --settings '{"islands":1}'` と `node tools/sim-check.mjs 600 1` の状態ハッシュが同じ
+  - [ ] `node tools/environment-check.mjs 9000 1,2` の出力全体を完了報告に書く。計画時に同じ直し方の写しで測った合計は「入水 294・上陸 29(9.9%)」、速さの中央値は seed 1 が 0.34・seed 2 が 0.40。違えばその旨を書く(合否は問わない)
+- **依存**: なし
+
+## T54: 泳ぐ速さを測る試走 trialSwim と道具 swim-check を足す
+- **グループ**: segments
+- **目的**: 底のない静水に 1 体だけ浮かべて、泳ぐ速さを測れるようにする。関節を止めた体も同じ条件で測り、漂流と泳ぎを区別する。このタスクでは祖先の選び方を変えない
+  - `src/sim/founder.js` の `trialCreature` に省略できる引数 `lift = 0, group = null` を足して `buildBody` に渡し、`trialSwim` を足して export する
+    ```js
+    // 底のない静水(水面 y = 0)での試走。落ち着くまで 2 秒待ち、その後 secs 秒の重心の水平移動 / 秒を返す
+    // still: 関節を動かさない(漂流を測る)。wetK: applyWater に渡す倍率
+    export function trialSwim(sim, genome, secs = 6, { still = false, wetK = 1 } = {}) {
+      const w = new sim.R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = CFG.DT;
+      const c = trialCreature(sim, w, genome, () => 0, 0, 1);   // group 1: 自分の体節どうしをぶつけない(本番と同じ)
+      c.masses = c.bodies.map((b) => b.mass());
+      c.energy = c.maxE * 0.6;
+      c.sense = { ps: 0, pc: 1, pp: 0.5, cs: 0, cc: 0, cp: 0, kin: 1, size: 0, waterAhead: 1, slope: 0, temp: 0, up: 1, ls: 0, lc: 0 };
+      // 毎ステップ: readPose → (2 秒たったら重心 p0 を記録) → still でなければ readJointAngles・think・driveMotors
+      //            → applyWater(c, 0, wetK) → w.step() → clampVel(c)
+      // 重心は体節の translation() を c.masses で重み付けした平均。値が有限でなければ 0 を返す。最後に w.free()
+    }
+    ```
+  - 乱数(`sim.rng`)を新たに引かない。`tick` は使わない(`applyWater` を挟む順番が違うため)
+  - `src/sim/index.js` から `trialSwim` を export する
+  - `tools/swim-check.mjs <ステップ数> <シード,...>`(既定 4500・`1,2`)を足す。シードごとに `Sim` を作り、開始時と指定ステップ後の 2 時点で、生きている個体を配列の順に等間隔で最大 30 体選び、`cloneGenome` でゲノムを写し取る。2 時点分を写し取ってから(世界を進め終えてから)、`trialSwim` を 60 秒、泳ぐ・止める(`still: true`)の 2 通りで測る。`wetK` は `1 - CFG.AQUA_WATER_CUT * aqua`(`aqua` は個体の `c.aqua`。ゲノムと一緒に写し取る)。出力は時点ごとに 1 行で `seed 1 / 0 ステップ（30 体）: 泳ぎ m/秒 10/50/90% 0.002 / 0.012 / 0.040・停止 0.000 / 0.001 / 0.005・体節数 中央値 4` の形
+  - `package.json` に `"check:swim": "node tools/swim-check.mjs"` を足す
+- **対象**: `src/sim/founder.js`, `src/sim/index.js`, `tools/swim-check.mjs`, `package.json`
+- **要件**: R6
+- **参照ファイル**:
+  - `src/sim/founder.js:1-60`(変更対象。`trialCreature`・`tick`・`trialDistance` の書き方)
+  - `src/sim/index.js`(変更対象。export)
+  - `package.json`(変更対象。scripts)
+  - `tools/sim-check.mjs:1-30`(引数の読み方と `Sim` の作り方)
+- **受け入れ基準**:
+  - [ ] `npm run check:sim` の状態ハッシュが T53 の完了報告の値と同じ(振る舞いを変えない)
+  - [ ] `node tools/swim-check.mjs 4500 1,2` の出力全体を完了報告に書く。4 行すべてで「停止」の中央値が 0.005 m/秒以下
+  - [ ] 同じ引数で 2 回実行した `swim-check` の出力が一致する
+- **依存**: T53
+
+## T55: 祖先の選び方に泳ぎを足し、横の抵抗を比べて決める
+- **グループ**: segments
+- **目的**: 泳げる祖先が選ばれるようにする。長期には湖が残ることが前提なので、地形は T57 で直す(このタスクでは変えない)。計画時の試作では、泳ぎを評価に入れて横の抵抗を強めると、祖先の泳ぐ速さの中央値が 0.017 → 0.09〜0.19 m/秒になった。水棲度で横の抵抗まで弱めると推進が落ちるので(水棲度 0.9 で 0.19 → 0.06)、弱めるのは縦だけにする
+  - `src/sim/water.js`: `kPar = CFG.WATER_DRAG_PAR * wetK`、`kPerp = CFG.WATER_DRAG_PERP`(`wetK` を掛けない)。`wetK` の説明のコメントも合わせる
+  - `src/sim/founder.js` の `evolvedFounder`: 評価に `CFG.SWIM_W * trialSwim(sim, g, 6)` を足す。署名を `evolvedFounder(sim, pop = CFG.FOUNDER_POP, gens = CFG.FOUNDER_GENS)` にする
+  - `src/sim/config.js`: `SWIM_W`(祖先の評価での泳ぎの重み)・`FOUNDER_POP`・`FOUNDER_GENS` を足す
+  - 次の 4 組を順に試し、組ごとに `node tools/swim-check.mjs 4500 1,2`、`node tools/environment-check.mjs 9000 1,2`、`node tools/diversity-check.mjs 9000 1,2`、`npm run check:sim` を実行する。計測は 1 つずつ実行し、出力は `$TMPDIR` に保存する
+    - 組 (1): `WATER_DRAG_PERP` 10・`SWIM_W` 20・`FOUNDER_POP` 10・`FOUNDER_GENS` 4
+    - 組 (2): `WATER_DRAG_PERP` 20・`SWIM_W` 20・`FOUNDER_POP` 10・`FOUNDER_GENS` 4
+    - 組 (3): `WATER_DRAG_PERP` 10・`SWIM_W` 20・`FOUNDER_POP` 14・`FOUNDER_GENS` 6
+    - 組 (4): `WATER_DRAG_PERP` 20・`SWIM_W` 20・`FOUNDER_POP` 14・`FOUNDER_GENS` 6
+  - 採り方: 次の条件 (a)〜(c) をすべて満たす組のうち、`swim-check` の 4500 ステップの「泳ぎ」の中央値の 2 シードの平均が最も高い組を採る。どの組も満たさなければ、(a)・(b) を満たす組の中で同じ値が最も高い組を採り、それも無ければ組 (1) を採って、その旨を書く
+    - (a) `diversity-check` の 1.00 年の行で、両シードとも個体数 64 以上・実効種数 4.0 以上
+    - (b) `environment-check` の速さの中央値が両シードとも T53 の完了報告の値の 8 割以上(陸の歩みを悪くしない)
+    - (c) `swim-check` の 4 行すべてで「停止」の中央値が 0.02 m/秒以下
+  - 目標は採った組の `swim-check` の 4500 ステップの「泳ぎ」の中央値が、両シードとも 0.05 m/秒以上で「停止」の中央値の 3 倍以上。届かなくても組を勝手に足さず、その旨を報告する
+- **対象**: `src/sim/water.js`, `src/sim/founder.js`, `src/sim/config.js`
+- **要件**: R2, R6
+- **参照ファイル**:
+  - `src/sim/water.js`(変更対象。`applyWater`)
+  - `src/sim/founder.js:130-159`(変更対象。`evolvedFounder`)
+  - `src/sim/config.js:40-62`(変更対象。水の設定の並び)
+- **受け入れ基準**:
+  - [ ] 4 組それぞれの、`swim-check` の 4 行・`environment-check` のシードごとと合計の入水・上陸・上陸の割合・速さの中央値・体節数・`diversity-check` の 1.00 年の個体数と実効種数・`check:sim` の世界の生成の時間を、完了報告に書く
+  - [ ] 採った組と、条件 (a)〜(c)・目標を満たすかを完了報告に書く。`src/sim/config.js` の値が採った組になっている
+  - [ ] 採った組の `npm run check:sim` の状態ハッシュを完了報告に書く
+  - [ ] `node tools/archipelago-check.mjs 600 1 --settings '{"islands":1}'` と `node tools/sim-check.mjs 600 1` の状態ハッシュが同じ
+- **依存**: T54
+
+## T56: 3 年動かして測り直し、#38 の記録を直す
+- **グループ**: segments
+- **目的**: T55 の採った組で `node tools/environment-check.mjs 27000 1,2`・`node tools/swim-check.mjs 27000 1,2`・`npm run check:diversity` を 1 つずつ実行し、結果で `docs/plans/environment-ui.md` の「## #38 体節の多い体が自然に有利になる環境」の節を直す。値は動かさない。直す内容は次のとおり
+  - T22 の結果(中央値 5 / 5)が、T53 で直した不具合(関節を止めても進む)のある状態で測った値であること、その原因と直し方を `### 水の力の不具合` に書く
+  - 変えた規則と設定値の説明を、今のコード(力でかける・縦だけ `wetK` で弱める・祖先の評価に泳ぎを足す・T55 の採った値)に合わせる
+  - 体節数の前後の表を、変更直前の `main`(T51 の後、コミット `5ee05d4`)・T22・T55 の採った組の 3 列にする。`main` の 3 年の値は、seed 1 が中央値 3・上位 10% 3・最大 6、seed 2 が中央値 4・上位 10% 4・最大 5
+  - 上陸の表(`environment-check`)を足す。9000 ステップの `main` は合計 217 回中 28 回(12.9%。seed 1 が 30.0%・seed 2 が 0.8%)、T53 と T55 の値は完了報告から写す。27000 ステップの `main` は合計 240 回中 32 回(13.3%)
+  - T55 の 4 組の比較の表と採った理由、3 年後の `swim-check` の結果、`check:diversity` の「判定」の節を書く
+  - 3 年の体節数を `main` と比べた結果(2 シードとも中央値か上位 10% が大きいか)を書く。ただし R6 の達成とは書かず、`## 前提・解釈` の 280 年の結果を引いて、種が絞られる過程の偶然と区別できないこと、長期の判定は T61 で行うことを書く
+  - R2 の目安(上陸が入水の 3 割以上)に届いたかを、できていない点も含めて書く
+- **対象**: `docs/plans/environment-ui.md`
+- **要件**: R2, R6
+- **参照ファイル**:
+  - `docs/plans/environment-ui.md:423-490`(変更対象。#38 の節)
+- **受け入れ基準**:
+  - [ ] 3 つの計測の出力全体を、加工せずに完了報告に書く
+  - [ ] `docs/plans/environment-ui.md` の #38 の節に `### 水の力の不具合` があり、体節数の表が `main`・T22・T55 の 3 列で、上陸の表と 4 組の比較の表がある
+  - [ ] 節の中の数値が完了報告の計測・T53〜T55 の完了報告・上に書いた `main` の値と一致する
+  - [ ] `git diff --name-only` が `docs/plans/environment-ui.md` だけを出す
+- **依存**: T22, T23, T53, T54, T55
