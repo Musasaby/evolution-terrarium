@@ -164,11 +164,11 @@ export function trialSteer(sim, genome, phases = 4, secs = 3.5) {
 }
 
 // 祖先は「平地をどれだけ進めるか」で短い事前進化をさせて用意する
-export function evolvedFounder(sim, pop = 10, gens = 4) {
+export function evolvedFounder(sim, pop = CFG.FOUNDER_POP, gens = CFG.FOUNDER_GENS) {
   const rng = sim.rng;
   // 体の大きさあたりの前進距離で評価する
   const CLIMB_W = 1;
-  const score = (g) => trialDistance(sim, g, 4) / (0.6 + Math.sqrt(genomeStats(g).vol)) + CLIMB_W * trialClimb(sim, g, 4);
+  const score = (g) => trialDistance(sim, g, 4) / (0.6 + Math.sqrt(genomeStats(g).vol)) + CLIMB_W * trialClimb(sim, g, 4) + CFG.SWIM_W * trialSwim(sim, g, 6);
   let cands = [];
   for (let i = 0; i < pop; i++) { const g = randomGenome(rng); cands.push({ g, f: score(g) }); }
   for (let gen = 1; gen < gens; gen++) {
