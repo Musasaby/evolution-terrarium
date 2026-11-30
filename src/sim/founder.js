@@ -86,7 +86,7 @@ export function trialClimb(sim, genome, secs = 4) {
       s.ps = fx * uz - fz * ux; s.pc = fx * ux + fz * uz; s.pp = Math.max(0.05, 1 - l / CFG.SENSE_R);
       s.up = qRot(q, { x: 0, y: 0, z: 1 }).y;
     }
-    applyWater(c, TRIAL_WL, CFG.DT);
+    applyWater(c, TRIAL_WL);
     tick(c, w);
     const x = c.bodies[0].translation().x;
     if (isFinite(x)) best = Math.max(best, rampH(x));

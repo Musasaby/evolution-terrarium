@@ -214,7 +214,7 @@ export function updateCreatures(sim, dt) {
   for (let ci = 0; ci < sim.creatures.length; ci++) {
     const c = sim.creatures[ci];
     if (!c.alive) continue;
-    if (c.dead) { decayCorpse(sim, c, dt); continue; }
+    if (c.dead) { for (const b of c.bodies) b.resetForces(false); decayCorpse(sim, c, dt); continue; }
     c.age += dt;
     if (c.hurt > 0) c.hurt -= dt;
     if (c.ate > 0) c.ate -= dt;
@@ -235,7 +235,7 @@ export function updateCreatures(sim, dt) {
     // 陸に上がっている部分では基礎代謝が増える
     let wet = 0;
     const wetK = 1 - CFG.AQUA_WATER_CUT * c.aqua;
-    const sub = applyWater(c, wl, dt, wetK);
+    const sub = applyWater(c, wl, wetK);
     if (sub) wet = (CFG.WATER_COST + CFG.WATER_COST_VOL * c.vol) * sub / c.bodies.length * wetK;
     base *= 1 + CFG.AQUA_LAND_COST * c.aqua * (1 - sub / c.bodies.length);
     // 同種の密集（縄張り争い・資源の取り合い）と疫病による消耗
